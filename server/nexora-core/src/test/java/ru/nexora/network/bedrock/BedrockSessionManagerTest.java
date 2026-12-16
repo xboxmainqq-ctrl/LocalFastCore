@@ -3148,6 +3148,8 @@ class BedrockSessionManagerTest {
         // not a particular transport-frame boundary.
         monotonicClock.addAndGet(OutboundDrainBudget.DEFAULT_WINDOW_NANOS);
         manager.tickInitialChunkStreams();
+        // Establish the independent world-tick baseline before the test creates dropped items.
+        manager.tickWorldSimulation();
         List<BedrockPacket> postInitializationPackets = new ArrayList<>();
         for (int frameIndex = 15; frameIndex < outboundFrames.size(); frameIndex++) {
             postInitializationPackets.addAll(decodeOutboundPackets(outboundFrames.get(frameIndex), true));
@@ -3321,6 +3323,8 @@ class BedrockSessionManagerTest {
                         16.5f, 65.0f, 1.0f, 26, 16, 64, 1, 1, 5_001L));
         sendClientBatch(manager, "authenticated-client",
                 BedrockBatchCodec.encode(List.of(finishBreak), true, 256));
+        // Dropped-item actors are published by the world simulation, not by player input handling.
+        manager.tickWorldSimulation();
         assertEquals(chunkStreamingFrameCount + 3, outboundFrames.size());
         assertEquals(0x15, decodeOutbound(outboundFrames.get(chunkStreamingFrameCount), true).packetId());
 

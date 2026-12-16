@@ -3768,6 +3768,17 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
         broadcastPlayerVitals(networkId, state, false, state.lastInputTick);
     }
 
+    /**
+     * Advances world-owned actor simulation independently of player input packets.
+     * Called by the server's fixed-delay world tick; packet handlers must not drive
+     * global mob, poison, fire, or dropped-item simulation.
+     */
+    public void tickWorldSimulation() {
+        long tick = Math.max(0L, nanoTime.getAsLong() / 50_000_000L);
+        tickWorldLivingActors(tick);
+        tickWorldItemActors(tick);
+    }
+
     private void tickWorldLivingActors(long tick) {
         long nowMillis = Math.max(0, nanoTime.getAsLong() / 1_000_000L);
         tickPlayerPoisonEffects(tick);
@@ -5817,7 +5828,6 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
             startSpearChargeIfHeld(state);
         }
         tickPlayerFire(networkId, state, input.tick());
-        tickWorldLivingActors(input.tick());
 
         if (serverAuthoritativeMovement) {
             handleServerAuthoritativeMovement(networkId, state, input);
@@ -5863,7 +5873,6 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
             handleBlockActionSafely(networkId, state, action);
         }
         handleItemUseTransaction(networkId, state, input.itemUseTransaction());
-        tickWorldItemActors(input.tick());
 
         int chunkX = Math.floorDiv((int) Math.floor(input.x()), 16);
         int chunkZ = Math.floorDiv((int) Math.floor(input.z()), 16);
@@ -5920,7 +5929,6 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
             handleBlockActionSafely(networkId, state, action);
         }
         handleItemUseTransaction(networkId, state, input.itemUseTransaction());
-        tickWorldItemActors(input.tick());
 
         int chunkX = Math.floorDiv((int) Math.floor(state.positionX), 16);
         int chunkZ = Math.floorDiv((int) Math.floor(state.positionZ), 16);
@@ -6038,7 +6046,6 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
             handleBlockActionSafely(networkId, state, action);
         }
         handleItemUseTransaction(networkId, state, input.itemUseTransaction());
-        tickWorldItemActors(input.tick());
 
         int chunkX = Math.floorDiv((int) Math.floor(state.positionX), 16);
         int chunkZ = Math.floorDiv((int) Math.floor(state.positionZ), 16);

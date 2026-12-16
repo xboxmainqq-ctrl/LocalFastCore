@@ -135,7 +135,13 @@ public final class WorldRuntimeModule implements AutoCloseable {
                             try {
                                 initialChunkStreamingTick.run();
                             } catch (RuntimeException failure) {
-                                if (furnaceErrorHandler != null) furnaceErrorHandler.accept(failure);
+                                if (furnaceErrorHandler != null) {
+                                    try {
+                                        furnaceErrorHandler.accept(failure);
+                                    } catch (RuntimeException ignored) {
+                                        // Diagnostics must not cancel future world simulation ticks.
+                                    }
+                                }
                             }
                         },
                         50, 50, TimeUnit.MILLISECONDS);

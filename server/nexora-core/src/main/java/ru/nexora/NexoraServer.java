@@ -276,7 +276,10 @@ public final class NexoraServer {
                     System.err.println("NEXORA: furnace tick failed: " + exception.getMessage());
                 },
                 elapsed -> aiDiagnostics.recordSlowOperation("furnace-tick", elapsed, 50_000_000L),
-                bedrockSessions::tickInitialChunkStreams);
+                () -> {
+                    bedrockSessions.tickWorldSimulation();
+                    bedrockSessions.tickInitialChunkStreams();
+                });
 
         NetworkRuntimeModule networkRuntime = new NetworkRuntimeModule(
                 clusterService,

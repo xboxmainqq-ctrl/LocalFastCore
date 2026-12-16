@@ -77,7 +77,10 @@ class WorldRuntimeModuleTest {
                 null,
                 null,
                 ignored -> {},
-                ignored -> failures.incrementAndGet(),
+                ignored -> {
+                    failures.incrementAndGet();
+                    throw new IllegalStateException("simulated diagnostics failure");
+                },
                 ignored -> {},
                 () -> {
                     int invocation = invocations.incrementAndGet();

@@ -74,6 +74,10 @@ class MobSpawnerManagerTest {
         world.setBlock(15, 65, 0, BlockType.SPAWNER);
         MobSpawnerManager manager = new MobSpawnerManager();
         assertTrue(manager.register(15, 65, 0, 0));
+        // Enough spawners to make building the player index cheaper than repeated scans.
+        assertTrue(manager.register(128, 65, 0, 0));
+        assertTrue(manager.register(256, 65, 0, 0));
+        assertTrue(manager.register(384, 65, 0, 0));
         List<MobSpawnerManager.PlayerPosition> players = new java.util.ArrayList<>();
         for (int i = 0; i < 16; i++) {
             players.add(new MobSpawnerManager.PlayerPosition(100 + i * 16, 65, 100));

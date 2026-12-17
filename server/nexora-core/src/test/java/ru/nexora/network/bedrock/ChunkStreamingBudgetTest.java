@@ -44,6 +44,19 @@ class ChunkStreamingBudgetTest {
     }
 
     @Test
+    void refreshingSessionMovesItsIdleDeadlineWithoutStaleEviction() {
+        ChunkStreamingBudget budget = new ChunkStreamingBudget(100, 8, 2, 200);
+
+        assertTrue(budget.tryAcquire("idle-player", 0));
+        assertFalse(budget.tryAcquire("active-player", 10));
+        assertFalse(budget.tryAcquire("active-player", 150),
+                "A still-active session refreshes its idle deadline while waiting");
+        assertTrue(budget.tryAcquire("active-player", 211),
+                "The old deadline must not evict a session after its deadline was refreshed");
+        assertEquals(1, budget.queuedSessions());
+    }
+
+    @Test
     void waitingSessionYieldsItsTurnToReadySessions() {
         ChunkStreamingBudget budget = new ChunkStreamingBudget(100, 8, 2, 500);
 

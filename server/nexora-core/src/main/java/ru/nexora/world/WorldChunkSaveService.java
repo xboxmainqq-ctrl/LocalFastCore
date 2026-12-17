@@ -126,6 +126,8 @@ public final class WorldChunkSaveService implements AutoCloseable {
             if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
                 failAbandoned(executor.shutdownNow(),
                         new IllegalStateException("Chunk save task was not started before shutdown timeout"));
+                failOutstandingSaves(new IllegalStateException(
+                        "NEXORA chunk save was abandoned after the shutdown timeout"));
                 if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
                     throw new IllegalStateException("NEXORA chunk save workers did not stop");
                 }
@@ -133,6 +135,8 @@ public final class WorldChunkSaveService implements AutoCloseable {
         } catch (InterruptedException interrupted) {
             failAbandoned(executor.shutdownNow(),
                     new CompletionException("Chunk save task was abandoned after shutdown interruption", interrupted));
+            failOutstandingSaves(new CompletionException(
+                    "NEXORA chunk save was abandoned after shutdown interruption", interrupted));
             Thread.currentThread().interrupt();
             throw new CompletionException("Interrupted while stopping NEXORA chunk save workers", interrupted);
         }
@@ -149,6 +153,15 @@ public final class WorldChunkSaveService implements AutoCloseable {
                 inFlight.remove(task.key, task.state);
             }
             task.state.completion.completeExceptionally(failure);
+        }
+    }
+
+    /** Completes running tasks too; shutdownNow only returns tasks still queued. */
+    private void failOutstandingSaves(RuntimeException failure) {
+        for (var entry : inFlight.entrySet()) {
+            if (inFlight.remove(entry.getKey(), entry.getValue())) {
+                entry.getValue().completion.completeExceptionally(failure);
+            }
         }
     }
 

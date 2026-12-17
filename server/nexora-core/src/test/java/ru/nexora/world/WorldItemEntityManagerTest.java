@@ -17,6 +17,21 @@ class WorldItemEntityManagerTest {
     Path temporaryDirectory;
 
     @Test
+    void occupiedChunkCollectionUsesChunkIndexInsteadOfItemSnapshots() {
+        WorldItemEntityManager manager = new WorldItemEntityManager();
+        manager.spawn(new ItemStack("minecraft:diamond", 1, 64), 1, 64, 1, 0, 0, 0, 1_000, 0, null);
+        manager.spawn(new ItemStack("minecraft:iron_ingot", 1, 64), 15, 64, 15, 0, 0, 0, 1_000, 0, null);
+        manager.spawn(new ItemStack("minecraft:gold_ingot", 1, 64), 32, 64, 0, 0, 0, 0, 1_000, 0, null);
+
+        java.util.Set<WorldChunkResidencyManager.ChunkCoordinate> chunks = new java.util.HashSet<>();
+        manager.collectOccupiedChunkCoordinates(chunks);
+
+        assertEquals(java.util.Set.of(
+                new WorldChunkResidencyManager.ChunkCoordinate(0, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0)), chunks);
+    }
+
+    @Test
     void spawnsAndPicksUpWholeStackWithinRadius() {
         WorldItemEntityManager manager = new WorldItemEntityManager();
         WorldItemEntity entity = manager.spawn(new ItemStack("minecraft:diamond", 3, 64),

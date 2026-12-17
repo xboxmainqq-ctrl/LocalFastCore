@@ -3871,12 +3871,9 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
                     schedulerStats.fullRateUpdates(), schedulerStats.deferredUpdates(),
                     budgetStats.deferredTasks(), budgetStats.consumedNanos());
         }
-        List<ru.nexora.world.MobSpawnerManager.PlayerPosition> spawnerPlayers = new ArrayList<>();
-        for (ru.nexora.combat.LivingEntityAiService.PlayerTarget player : targets) {
-            spawnerPlayers.add(new ru.nexora.world.MobSpawnerManager.PlayerPosition(
-                    player.x(), player.y(), player.z()));
-        }
-        world.mobSpawners().tick(world, Math.max(0L, nowMillis / 50L), spawnerPlayers, request -> {
+        // PlayerTarget already exposes immutable coordinates; share the tick snapshot
+        // instead of allocating a second position record and list for spawner activation.
+        world.mobSpawners().tick(world, Math.max(0L, nowMillis / 50L), targets, request -> {
             try {
                 spawnLivingEntity(request.identifier(), mobMaxHealth(request.identifier()),
                         request.x(), request.y(), request.z());

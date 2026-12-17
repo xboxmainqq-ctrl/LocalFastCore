@@ -360,6 +360,17 @@ public final class WorldItemEntityManager {
         return List.copyOf(result);
     }
 
+    /** Adds one coordinate per occupied chunk, not one per dropped item. */
+    public synchronized void collectOccupiedChunkCoordinates(
+            java.util.Set<WorldChunkResidencyManager.ChunkCoordinate> target
+    ) {
+        Objects.requireNonNull(target, "target");
+        for (long key : entitiesByChunk.keySet()) {
+            target.add(new WorldChunkResidencyManager.ChunkCoordinate(
+                    (int) (key >> 32), (int) key));
+        }
+    }
+
     private void index(WorldItemEntity entity) {
         long key = chunkKey(entity);
         entityChunkKeys.put(entity.runtimeId(), key);

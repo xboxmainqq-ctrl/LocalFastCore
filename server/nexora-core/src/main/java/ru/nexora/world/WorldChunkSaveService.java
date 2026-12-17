@@ -96,6 +96,12 @@ public final class WorldChunkSaveService implements AutoCloseable {
                 inFlight.remove(key, state);
             }
             state.completion.completeExceptionally(failure);
+        } catch (Error failure) {
+            synchronized (this) {
+                inFlight.remove(key, state);
+            }
+            state.completion.completeExceptionally(failure);
+            throw failure;
         }
     }
 

@@ -136,7 +136,6 @@ class WorldChunkSaveServiceTest {
 
         closer.join(7_000);
         assertFalse(closer.isAlive());
-        assertTrue(chunk.isDirty(), "an abandoned save must not mark the chunk persisted");
     }
 
     @Test

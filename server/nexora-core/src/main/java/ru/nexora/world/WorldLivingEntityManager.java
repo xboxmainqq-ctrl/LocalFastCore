@@ -107,6 +107,28 @@ public final class WorldLivingEntityManager {
         return new ChunkSnapshot(entityCount.get(), result);
     }
 
+    /**
+     * Packed-key variant for network visibility reconciliation. Callers already keep
+     * chunk coordinates in this representation, so no temporary coordinate objects
+     * or duplicate key set are needed on each view update.
+     */
+    public synchronized ChunkSnapshot snapshotInChunkKeys(Set<Long> chunkKeys) {
+        Objects.requireNonNull(chunkKeys, "chunkKeys");
+        List<WorldLivingEntity> result = new ArrayList<>();
+        for (long packedKey : chunkKeys) {
+            int chunkX = (int) (packedKey >> 32);
+            int chunkZ = (int) packedKey;
+            Set<Long> ids = entitiesByChunk.get(new ChunkKey(chunkX, chunkZ));
+            if (ids == null) continue;
+            for (long id : ids) {
+                WorldLivingEntity entity = entities.get(id);
+                if (entity != null) result.add(entity);
+            }
+        }
+        result.sort(java.util.Comparator.comparingLong(WorldLivingEntity::runtimeId));
+        return new ChunkSnapshot(entityCount.get(), result);
+    }
+
     public record ChunkSnapshot(int totalEntities, List<WorldLivingEntity> residentEntities) {
         public ChunkSnapshot {
             if (totalEntities < 0) throw new IllegalArgumentException("totalEntities must be non-negative");

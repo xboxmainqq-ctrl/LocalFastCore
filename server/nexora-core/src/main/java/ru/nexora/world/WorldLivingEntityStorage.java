@@ -130,7 +130,7 @@ public final class WorldLivingEntityStorage {
         }
         out.writeByte(identifier.length);
         out.write(identifier);
-        out.writeByte(entity.family().ordinal());
+        out.writeByte(entity.family().persistentId());
         out.writeDouble(entity.x());
         out.writeDouble(entity.y());
         out.writeDouble(entity.z());
@@ -154,8 +154,12 @@ public final class WorldLivingEntityStorage {
         in.readFully(identifierBytes);
         String identifier = decodeUtf8(identifierBytes);
         int familyId = in.readUnsignedByte();
-        WorldLivingEntity.Family[] families = WorldLivingEntity.Family.values();
-        if (familyId >= families.length) throw new IOException("Invalid living actor family");
+        WorldLivingEntity.Family family;
+        try {
+            family = WorldLivingEntity.Family.fromPersistentId(familyId);
+        } catch (IllegalArgumentException exception) {
+            throw new IOException("Invalid living actor family ID", exception);
+        }
         double x = in.readDouble();
         double y = in.readDouble();
         double z = in.readDouble();
@@ -166,7 +170,7 @@ public final class WorldLivingEntityStorage {
         float maxHealth = in.readFloat();
         long fireUntilMillis = in.readLong();
         long nextFireDamageMillis = in.readLong();
-        return new WorldLivingEntity(uniqueId, runtimeId, identifier, families[familyId],
+        return new WorldLivingEntity(uniqueId, runtimeId, identifier, family,
                 x, y, z, velocityX, velocityY, velocityZ, health, maxHealth,
                 fireUntilMillis, nextFireDamageMillis);
     }

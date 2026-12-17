@@ -69,6 +69,24 @@ class MobSpawnerManagerTest {
     }
 
     @Test
+    void indexedPlayerActivationFindsPlayersAcrossChunkBoundaries() {
+        World world = createWorld();
+        world.setBlock(15, 65, 0, BlockType.SPAWNER);
+        MobSpawnerManager manager = new MobSpawnerManager();
+        assertTrue(manager.register(15, 65, 0, 0));
+        List<MobSpawnerManager.PlayerPosition> players = new java.util.ArrayList<>();
+        for (int i = 0; i < 16; i++) {
+            players.add(new MobSpawnerManager.PlayerPosition(100 + i * 16, 65, 100));
+        }
+        // Exactly 16 blocks from the spawner center, in the adjacent chunk.
+        players.add(new MobSpawnerManager.PlayerPosition(31.5, 65, 0.5));
+
+        var result = manager.tick(world, 1, players, request -> false);
+
+        assertEquals(1, result.activeSpawners());
+    }
+
+    @Test
     void nearbySameTypeCapPreventsMoreSpawns() {
         World world = createWorld();
         MobSpawnerManager manager = world.mobSpawners();

@@ -6,6 +6,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WorldLivingEntityManagerTest {
     @Test
+    void occupiedChunkCollectionUsesSpatialIndexAndDeduplicatesActorsPerChunk() {
+        WorldLivingEntityManager manager = new WorldLivingEntityManager();
+        manager.spawn("minecraft:zombie", 20, 1, 64, 1);
+        manager.spawn("minecraft:skeleton", 20, 14, 64, 14);
+        manager.spawn("minecraft:creeper", 20, 32, 64, 0);
+
+        java.util.Set<WorldChunkResidencyManager.ChunkCoordinate> chunks = new java.util.HashSet<>();
+        manager.collectOccupiedChunkCoordinates(chunks);
+
+        assertEquals(java.util.Set.of(
+                new WorldChunkResidencyManager.ChunkCoordinate(0, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0)), chunks);
+    }
+
+    @Test
     void spawnsTracksDamagesAndRemovesLivingActors() {
         WorldLivingEntityManager manager = new WorldLivingEntityManager();
         WorldLivingEntity zombie = manager.spawn(

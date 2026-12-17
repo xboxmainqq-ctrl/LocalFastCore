@@ -79,7 +79,7 @@ class MobSpawnerManagerTest {
             players.add(new MobSpawnerManager.PlayerPosition(100 + i * 16, 65, 100));
         }
         // Exactly 16 blocks from the spawner center, in the adjacent chunk.
-        players.add(new MobSpawnerManager.PlayerPosition(31.5, 65, 0.5));
+        players.add(new MobSpawnerManager.PlayerPosition(31.5, 65.5, 0.5));
 
         var result = manager.tick(world, 1, players, request -> false);
 

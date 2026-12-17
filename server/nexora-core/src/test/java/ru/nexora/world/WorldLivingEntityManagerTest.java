@@ -60,6 +60,24 @@ class WorldLivingEntityManagerTest {
     }
 
     @Test
+    void residentSnapshotsStayOrderedAcrossChunksWithoutDuplicateActors() {
+        WorldLivingEntityManager manager = new WorldLivingEntityManager();
+        WorldLivingEntity first = manager.spawn("minecraft:zombie", 20, 32, 64, 0);
+        WorldLivingEntity second = manager.spawn("minecraft:skeleton", 20, 0, 64, 0);
+        WorldLivingEntity third = manager.spawn("minecraft:spider", 20, -16, 64, 0);
+
+        var snapshot = manager.snapshotInChunks(new java.util.HashSet<>(java.util.List.of(
+                new WorldChunkResidencyManager.ChunkCoordinate(-1, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(0, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0))));
+
+        assertEquals(java.util.List.of(first, second, third), snapshot.residentEntities());
+        assertEquals(3, snapshot.residentEntities().stream()
+                .map(WorldLivingEntity::runtimeId).distinct().count());
+    }
+
+    @Test
     void infersUndeadAndArthropodFamiliesForCombatEnchantments() {
         assertEquals(WorldLivingEntity.Family.UNDEAD,
                 WorldLivingEntity.familyForIdentifier("minecraft:zombie"));

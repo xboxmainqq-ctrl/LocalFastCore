@@ -73,7 +73,6 @@ class PlayerPhysicsTest {
         assertTrue(sprinting.z() > walking.z());
     }
 
-
     @Test
     void horizontalAccelerationAndFrictionAreIndependentOfTickPartitioning() {
         World world = world();
@@ -85,6 +84,14 @@ class PlayerPhysicsTest {
         twoSteps = PlayerPhysics.tick(world, twoSteps, forward, 0.05);
         twoSteps = PlayerPhysics.tick(world, twoSteps, forward, 0.05);
         assertEquals(oneStep.velocityZ(), twoSteps.velocityZ(), 1.0e-9);
+
+        PlayerPhysics.State airborneOneStep =
+                new PlayerPhysics.State(0.5, 70.0, 0.5, 0, 0, 0, false, 0, 0);
+        PlayerPhysics.State airborneTwoSteps = airborneOneStep;
+        airborneOneStep = PlayerPhysics.tick(world, airborneOneStep, forward, 0.1);
+        airborneTwoSteps = PlayerPhysics.tick(world, airborneTwoSteps, forward, 0.05);
+        airborneTwoSteps = PlayerPhysics.tick(world, airborneTwoSteps, forward, 0.05);
+        assertEquals(airborneOneStep.velocityZ(), airborneTwoSteps.velocityZ(), 1.0e-9);
 
         PlayerPhysics.State coastingOneStep =
                 new PlayerPhysics.State(0.5, 65.0, 0.5, 2.0, 0, 0, true, 0, 0);

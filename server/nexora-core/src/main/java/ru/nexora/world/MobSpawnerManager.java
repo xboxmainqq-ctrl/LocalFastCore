@@ -156,6 +156,10 @@ public final class MobSpawnerManager {
         if (snapshot.isEmpty()) {
             return new TickResult(tracked, 0, 0, 0, 0, 0, 0);
         }
+        // For larger player populations, index positions once instead of scanning
+        // every player for each of the up to 128 spawners in this batch.
+        Map<Long, List<PlayerPosition>> playersByChunk = players.size() >= 16
+                ? indexPlayersByChunk(players) : null;
         Map<Long, List<WorldLivingEntity>> livingByChunk = null;
         List<SpawnRequest> spawnedThisTick = new ArrayList<>();
         int active = 0;
@@ -174,7 +178,7 @@ public final class MobSpawnerManager {
                 remove(state.x(), state.y(), state.z());
                 continue;
             }
-            if (!isPlayerNearby(state, players)) {
+            if (!isPlayerNearby(state, players, playersByChunk)) {
                 synchronized (this) { inactiveTicks++; }
                 pauseTimer(state, spawnerElapsedTicks);
                 continue;
@@ -266,18 +270,50 @@ public final class MobSpawnerManager {
                 current.withNextSpawnTick(safeNextTick(currentTick, current.delayTicks())));
     }
 
-    private static boolean isPlayerNearby(MobSpawnerState state, List<PlayerPosition> players) {
+    private static Map<Long, List<PlayerPosition>> indexPlayersByChunk(List<PlayerPosition> players) {
+        Map<Long, List<PlayerPosition>> indexed = new HashMap<>();
+        for (PlayerPosition player : players) {
+            int chunkX = (int) Math.floor(player.x() / 16.0);
+            int chunkZ = (int) Math.floor(player.z() / 16.0);
+            indexed.computeIfAbsent(chunkKey(chunkX, chunkZ), ignored -> new ArrayList<>()).add(player);
+        }
+        return indexed;
+    }
+
+    private static boolean isPlayerNearby(MobSpawnerState state, List<PlayerPosition> players,
+                                          Map<Long, List<PlayerPosition>> playersByChunk) {
         double centerX = state.x() + 0.5;
         double centerY = state.y() + 0.5;
         double centerZ = state.z() + 0.5;
         double radiusSquared = ACTIVATION_RADIUS * ACTIVATION_RADIUS;
-        for (PlayerPosition player : players) {
-            double dx = player.x() - centerX;
-            double dy = player.y() - centerY;
-            double dz = player.z() - centerZ;
-            if (dx * dx + dy * dy + dz * dz <= radiusSquared) return true;
+        if (playersByChunk == null) {
+            for (PlayerPosition player : players) {
+                if (withinActivationRadius(player, centerX, centerY, centerZ, radiusSquared)) return true;
+            }
+            return false;
+        }
+        int centerChunkX = Math.floorDiv(state.x(), 16);
+        int centerChunkZ = Math.floorDiv(state.z(), 16);
+        for (int offsetX = -1; offsetX <= 1; offsetX++) {
+            for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                List<PlayerPosition> nearby = playersByChunk.get(
+                        chunkKey(centerChunkX + offsetX, centerChunkZ + offsetZ));
+                if (nearby == null) continue;
+                for (PlayerPosition player : nearby) {
+                    if (withinActivationRadius(player, centerX, centerY, centerZ, radiusSquared)) return true;
+                }
+            }
         }
         return false;
+    }
+
+    private static boolean withinActivationRadius(PlayerPosition player, double centerX,
+                                                   double centerY, double centerZ,
+                                                   double radiusSquared) {
+        double dx = player.x() - centerX;
+        double dy = player.y() - centerY;
+        double dz = player.z() - centerZ;
+        return dx * dx + dy * dy + dz * dz <= radiusSquared;
     }
 
     private static int countNearby(

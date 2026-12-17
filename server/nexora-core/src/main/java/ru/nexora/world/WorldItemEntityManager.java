@@ -271,6 +271,7 @@ public final class WorldItemEntityManager {
             for (WorldItemEntity candidate : mergeCandidates) {
                 mergeBuckets.computeIfAbsent(mergeCell(candidate), ignored -> new ArrayList<>()).add(candidate);
             }
+            List<WorldItemEntity> nearby = new ArrayList<>();
             for (WorldItemEntity first : mergeCandidates) {
                 WorldItemEntity currentFirst = entities.get(first.runtimeId());
                 if (currentFirst == null) continue;
@@ -278,7 +279,7 @@ public final class WorldItemEntityManager {
                 // Only actors in the same or adjacent cells can be within the merge radius.
                 // Candidate order remains runtime-ID order to keep merges deterministic.
                 MergeCell cell = mergeCell(currentFirst);
-                List<WorldItemEntity> nearby = new ArrayList<>();
+                nearby.clear();
                 for (long dx = -1; dx <= 1; dx++) {
                     for (long dy = -1; dy <= 1; dy++) {
                         for (long dz = -1; dz <= 1; dz++) {

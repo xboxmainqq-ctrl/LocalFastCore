@@ -342,17 +342,20 @@ public final class WorldItemEntityManager {
     /** Returns dropped items only from chunks currently published to a recipient. */
     public synchronized List<WorldItemEntity> snapshotInChunkKeys(java.util.Set<Long> chunkKeys) {
         Objects.requireNonNull(chunkKeys, "chunkKeys");
-        java.util.Set<Long> selected = new java.util.TreeSet<>();
+        // Each dropped actor is indexed in exactly one chunk. Gather references
+        // directly, then sort once; a TreeSet of boxed runtime IDs adds a tree
+        // node and comparison work for every actor on every chunk publication.
+        List<WorldItemEntity> result = new ArrayList<>();
         for (Long chunkKey : chunkKeys) {
             if (chunkKey == null) continue;
             java.util.Set<Long> ids = entitiesByChunk.get(chunkKey);
-            if (ids != null) selected.addAll(ids);
+            if (ids == null) continue;
+            for (long id : ids) {
+                WorldItemEntity entity = entities.get(id);
+                if (entity != null) result.add(entity);
+            }
         }
-        List<WorldItemEntity> result = new ArrayList<>(selected.size());
-        for (long id : selected) {
-            WorldItemEntity entity = entities.get(id);
-            if (entity != null) result.add(entity);
-        }
+        result.sort(Comparator.comparingLong(WorldItemEntity::runtimeId));
         return List.copyOf(result);
     }
 

@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -229,7 +228,7 @@ class WorldChunkLoadServiceTest {
         Thread closer = new Thread(() -> {
             try {
                 service.close();
-            } catch (Throwable failure) {
+            } catch (java.util.concurrent.CompletionException failure) {
                 // Expected: the close thread is deliberately interrupted below.
             }
         }, "nexora-test-load-close");

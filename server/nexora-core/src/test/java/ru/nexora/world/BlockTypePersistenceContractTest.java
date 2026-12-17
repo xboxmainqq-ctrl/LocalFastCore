@@ -6,7 +6,6 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * The one-byte internal IDs are written directly into NEXORA chunk files.
@@ -56,7 +55,7 @@ class BlockTypePersistenceContractTest {
             BlockType type = BlockType.valueOf(persistedOrder[id]);
             assertEquals(id, type.internalId(), type + " changed its persisted internal ID");
             assertEquals(type, BlockType.byInternalId(id));
-            chunk.setBlock(id, 70, 0, type);
+            chunk.setBlock(id % 16, 70, id / 16, type);
         }
 
         WorldStorage storage = new WorldStorage(temporaryDirectory, "BlockIdContract");
@@ -65,8 +64,7 @@ class BlockTypePersistenceContractTest {
 
         for (int id = 0; id < persistedOrder.length; id++) {
             BlockType expected = BlockType.valueOf(persistedOrder[id]);
-            assertNotNull(restored);
-            assertEquals(expected, restored.getBlock(id, 70, 0),
+            assertEquals(expected, restored.getBlock(id % 16, 70, id / 16),
                     "Chunk persistence changed the meaning of internal block ID " + id);
         }
     }

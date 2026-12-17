@@ -211,6 +211,24 @@ class WorldItemEntityManagerTest {
     }
 
     @Test
+    void residentItemSnapshotsStayOrderedAcrossChunksWithoutDuplicates() {
+        WorldItemEntityManager manager = new WorldItemEntityManager();
+        WorldItemEntity first = manager.spawn(new ItemStack("minecraft:diamond", 1, 64),
+                0.5, 65.125, 0.5, 0, 0, 0, 0, 0, null);
+        WorldItemEntity second = manager.spawn(new ItemStack("minecraft:iron_ingot", 1, 64),
+                17.5, 65.125, 0.5, 0, 0, 0, 0, 0, null);
+        WorldItemEntity third = manager.spawn(new ItemStack("minecraft:gold_ingot", 1, 64),
+                33.5, 65.125, 0.5, 0, 0, 0, 0, 0, null);
+
+        java.util.Set<Long> residentChunks = java.util.Set.of(
+                chunkKey(0, 0), chunkKey(1, 0), chunkKey(2, 0));
+        List<WorldItemEntity> expected = List.of(first, second, third);
+        for (int pass = 0; pass < 10; pass++) {
+            assertEquals(expected, manager.snapshotInChunkKeys(residentChunks));
+        }
+    }
+
+    @Test
     void chunkIndexTracksSpawnMovementPickupMergeAndRemoval() {
         World world = new World("item-chunk-index", 0L, new FlatWorldGenerator());
         WorldItemEntityManager manager = new WorldItemEntityManager();

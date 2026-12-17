@@ -192,6 +192,29 @@ class MobSpawnerManagerTest {
     }
 
     @Test
+    void removingAndReregisteringSpawnerKeepsRoundRobinQueueUnique() {
+        World world = new World("spawner-queue-reinsert-test", 0L, new FlatWorldGenerator());
+        MobSpawnerManager manager = new MobSpawnerManager();
+        int count = MobSpawnerManager.MAX_SPAWNERS_PER_TICK + 1;
+        for (int i = 0; i < count; i++) {
+            assertTrue(manager.register(i * 16, 65, 0, 0));
+        }
+
+        var first = manager.tick(world, 1, List.of(), request -> true);
+        assertEquals(MobSpawnerManager.MAX_SPAWNERS_PER_TICK, first.processedSpawners());
+
+        int lastX = (count - 1) * 16;
+        assertTrue(manager.remove(lastX, 65, 0));
+        assertTrue(manager.register(lastX, 65, 0, 2));
+
+        var second = manager.tick(world, 2, List.of(), request -> true);
+        var third = manager.tick(world, 3, List.of(), request -> true);
+        assertEquals(MobSpawnerManager.MAX_SPAWNERS_PER_TICK, second.processedSpawners());
+        assertEquals(1, third.processedSpawners());
+        assertEquals(count, third.trackedSpawners());
+    }
+
+    @Test
     void unloadedChunkPausesSpawnerCountdownByElapsedTicks() {
         World world = new World("unloaded-spawner-timer", 0L, new FlatWorldGenerator());
         MobSpawnerManager manager = new MobSpawnerManager();

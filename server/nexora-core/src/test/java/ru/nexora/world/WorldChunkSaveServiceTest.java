@@ -97,7 +97,10 @@ class WorldChunkSaveServiceTest {
         WorldChunkSaveService service = new WorldChunkSaveService(storage, 1, 4);
         WorldChunk chunk = new WorldChunk(19, -23);
         chunk.setBlock(1, 70, 1, BlockType.GOLD_BLOCK);
+        WorldChunk queuedChunk = new WorldChunk(20, -23);
+        queuedChunk.setBlock(1, 70, 1, BlockType.IRON_BLOCK);
         CompletableFuture<Void> pending;
+        CompletableFuture<Void> queued;
         Thread closer = new Thread(() -> {
             try {
                 service.close();
@@ -114,6 +117,9 @@ class WorldChunkSaveServiceTest {
             }
             assertEquals(1, service.activeWorkers(),
                     "the save worker should be blocked acquiring the chunk snapshot");
+            queued = service.request(queuedChunk);
+            assertEquals(1, service.queuedSaves(),
+                    "a second accepted save should remain queued behind the blocked worker");
             closer.start();
 
             long closeDeadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
@@ -131,7 +137,10 @@ class WorldChunkSaveServiceTest {
             }
             assertTrue(pending.isCompletedExceptionally(),
                     "running save futures must not remain pending after forced shutdown");
+            assertTrue(queued.isCompletedExceptionally(),
+                    "queued save futures discarded by shutdownNow must also be completed");
             assertEquals(0, service.inFlightSaves());
+            assertEquals(0, service.queuedSaves());
         }
 
         closer.join(7_000);

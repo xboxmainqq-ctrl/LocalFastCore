@@ -14,9 +14,9 @@ import java.util.logging.Logger;
  * Deterministic module registry with dependency ordering, capability checks
  * and rollback-safe startup/shutdown.
  *
- * <p>This first implementation hosts Java modules only. Lua and Rust adapters
- * will use the same descriptor and capability contract through isolated
- * runtimes or process boundaries.</p>
+ * <p>The current implementation hosts trusted Java modules only. External JAR
+ * discovery and a separately versioned public plugin SDK are not implemented
+ * yet; Java class loaders are not a security sandbox.</p>
  */
 public final class ModuleRegistry implements AutoCloseable {
     public static final int API_VERSION = 1;

@@ -63,7 +63,11 @@ public final class PlayerPhysics {
         if (inputLength > 0) {
             // Exponential response makes acceleration independent of how a tick
             // interval is divided across network input packets.
-            double response = 1.0 - Math.exp(-20.0 * control * deltaSeconds);
+            // Ground input reaches near-target speed within one normal 50 ms
+            // server tick, matching the established Bedrock movement contract.
+            // Air control retains its deliberately weaker acceleration.
+            double accelerationRate = grounded ? 100.0 : 20.0 * AIR_CONTROL;
+            double response = 1.0 - Math.exp(-accelerationRate * deltaSeconds);
             vx += (desiredX - vx) * response;
             vz += (desiredZ - vz) * response;
         } else {

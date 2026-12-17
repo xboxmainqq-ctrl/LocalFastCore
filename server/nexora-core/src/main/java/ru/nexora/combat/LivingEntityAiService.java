@@ -1,6 +1,7 @@
 package ru.nexora.combat;
 
 import ru.nexora.world.WorldLivingEntity;
+import ru.nexora.world.PlayerPositionView;
 
 import java.util.Comparator;
 import java.util.List;
@@ -451,7 +452,7 @@ public final class LivingEntityAiService {
         return dx * dx + dy * dy + dz * dz;
     }
 
-    public record PlayerTarget(String networkId, double x, double y, double z, boolean alive) {
+    public record PlayerTarget(String networkId, double x, double y, double z, boolean alive) implements PlayerPositionView {
         public PlayerTarget {
             Objects.requireNonNull(networkId, "networkId");
             if (networkId.isBlank() || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {

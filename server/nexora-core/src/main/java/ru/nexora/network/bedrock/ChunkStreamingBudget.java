@@ -78,7 +78,7 @@ final class ChunkStreamingBudget {
         advanceWindow(nowNanos);
         evictIdleSessions(nowNanos);
         if (registered.contains(sessionKey)) {
-            lastSeen.put(sessionKey, nowNanos);
+            refreshIdleDeadline(sessionKey, nowNanos);
             rotation.remove(sessionKey);
             rotation.addLast(sessionKey);
         }

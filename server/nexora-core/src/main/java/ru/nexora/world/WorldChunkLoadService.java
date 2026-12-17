@@ -121,6 +121,10 @@ public final class WorldChunkLoadService implements AutoCloseable {
                             "Unable to asynchronously load NEXORA chunk " + chunkX + "," + chunkZ, failure));
                 } catch (RuntimeException failure) {
                     result.completeExceptionally(failure);
+                } catch (Error failure) {
+                    // A fatal worker failure must not strand callers on an incomplete future.
+                    result.completeExceptionally(failure);
+                    throw failure;
                 } finally {
                     inFlight.remove(key, result);
                     synchronized (WorldChunkLoadService.this) {

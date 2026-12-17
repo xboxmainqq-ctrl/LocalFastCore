@@ -88,18 +88,44 @@ public final class WorldLivingEntityManager {
     public synchronized ChunkSnapshot snapshotInChunks(
             java.util.Set<WorldChunkResidencyManager.ChunkCoordinate> chunks) {
         Objects.requireNonNull(chunks, "chunks");
-        java.util.Set<Long> selected = new java.util.TreeSet<>();
+        // Gather directly into a contiguous list instead of building a TreeSet of
+        // boxed IDs. Each actor belongs to exactly one chunk, so resident chunk sets
+        // cannot contribute duplicate IDs. Sort the much cheaper reference list once
+        // to preserve deterministic runtime-ID order regardless of chunk iteration.
+        List<WorldLivingEntity> result = new ArrayList<>();
         for (WorldChunkResidencyManager.ChunkCoordinate coordinate : chunks) {
             if (coordinate == null) continue;
-            java.util.Set<Long> ids = entitiesByChunk.get(new ChunkKey(
+            Set<Long> ids = entitiesByChunk.get(new ChunkKey(
                     coordinate.chunkX(), coordinate.chunkZ()));
-            if (ids != null) selected.addAll(ids);
+            if (ids == null) continue;
+            for (long id : ids) {
+                WorldLivingEntity entity = entities.get(id);
+                if (entity != null) result.add(entity);
+            }
         }
-        List<WorldLivingEntity> result = new ArrayList<>(selected.size());
-        for (long id : selected) {
-            WorldLivingEntity entity = entities.get(id);
-            if (entity != null) result.add(entity);
+        result.sort(java.util.Comparator.comparingLong(WorldLivingEntity::runtimeId));
+        return new ChunkSnapshot(entityCount.get(), result);
+    }
+
+    /**
+     * Packed-key variant for network visibility reconciliation. Callers already keep
+     * chunk coordinates in this representation, so no temporary coordinate objects
+     * or duplicate key set are needed on each view update.
+     */
+    public synchronized ChunkSnapshot snapshotInChunkKeys(Set<Long> chunkKeys) {
+        Objects.requireNonNull(chunkKeys, "chunkKeys");
+        List<WorldLivingEntity> result = new ArrayList<>();
+        for (long packedKey : chunkKeys) {
+            int chunkX = (int) (packedKey >> 32);
+            int chunkZ = (int) packedKey;
+            Set<Long> ids = entitiesByChunk.get(new ChunkKey(chunkX, chunkZ));
+            if (ids == null) continue;
+            for (long id : ids) {
+                WorldLivingEntity entity = entities.get(id);
+                if (entity != null) result.add(entity);
+            }
         }
+        result.sort(java.util.Comparator.comparingLong(WorldLivingEntity::runtimeId));
         return new ChunkSnapshot(entityCount.get(), result);
     }
 
@@ -288,6 +314,16 @@ public final class WorldLivingEntityManager {
     private static ChunkKey chunkFor(WorldLivingEntity entity) {
         return new ChunkKey((int) Math.floor(entity.x() / 16.0),
                 (int) Math.floor(entity.z() / 16.0));
+    }
+
+    /** Adds one coordinate per occupied chunk without snapshotting every actor. */
+    public synchronized void collectOccupiedChunkCoordinates(
+            Set<WorldChunkResidencyManager.ChunkCoordinate> target
+    ) {
+        Objects.requireNonNull(target, "target");
+        for (ChunkKey chunk : entitiesByChunk.keySet()) {
+            target.add(new WorldChunkResidencyManager.ChunkCoordinate(chunk.x(), chunk.z()));
+        }
     }
 
     public int size() {

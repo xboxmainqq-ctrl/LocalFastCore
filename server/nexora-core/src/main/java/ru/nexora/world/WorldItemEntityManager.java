@@ -271,6 +271,7 @@ public final class WorldItemEntityManager {
             for (WorldItemEntity candidate : mergeCandidates) {
                 mergeBuckets.computeIfAbsent(mergeCell(candidate), ignored -> new ArrayList<>()).add(candidate);
             }
+            List<WorldItemEntity> nearby = new ArrayList<>();
             for (WorldItemEntity first : mergeCandidates) {
                 WorldItemEntity currentFirst = entities.get(first.runtimeId());
                 if (currentFirst == null) continue;
@@ -278,7 +279,7 @@ public final class WorldItemEntityManager {
                 // Only actors in the same or adjacent cells can be within the merge radius.
                 // Candidate order remains runtime-ID order to keep merges deterministic.
                 MergeCell cell = mergeCell(currentFirst);
-                List<WorldItemEntity> nearby = new ArrayList<>();
+                nearby.clear();
                 for (long dx = -1; dx <= 1; dx++) {
                     for (long dy = -1; dy <= 1; dy++) {
                         for (long dz = -1; dz <= 1; dz++) {
@@ -342,18 +343,32 @@ public final class WorldItemEntityManager {
     /** Returns dropped items only from chunks currently published to a recipient. */
     public synchronized List<WorldItemEntity> snapshotInChunkKeys(java.util.Set<Long> chunkKeys) {
         Objects.requireNonNull(chunkKeys, "chunkKeys");
-        java.util.Set<Long> selected = new java.util.TreeSet<>();
+        // Each dropped actor is indexed in exactly one chunk. Gather references
+        // directly, then sort once; a TreeSet of boxed runtime IDs adds a tree
+        // node and comparison work for every actor on every chunk publication.
+        List<WorldItemEntity> result = new ArrayList<>();
         for (Long chunkKey : chunkKeys) {
             if (chunkKey == null) continue;
             java.util.Set<Long> ids = entitiesByChunk.get(chunkKey);
-            if (ids != null) selected.addAll(ids);
+            if (ids == null) continue;
+            for (long id : ids) {
+                WorldItemEntity entity = entities.get(id);
+                if (entity != null) result.add(entity);
+            }
         }
-        List<WorldItemEntity> result = new ArrayList<>(selected.size());
-        for (long id : selected) {
-            WorldItemEntity entity = entities.get(id);
-            if (entity != null) result.add(entity);
-        }
+        result.sort(Comparator.comparingLong(WorldItemEntity::runtimeId));
         return List.copyOf(result);
+    }
+
+    /** Adds one coordinate per occupied chunk, not one per dropped item. */
+    public synchronized void collectOccupiedChunkCoordinates(
+            java.util.Set<WorldChunkResidencyManager.ChunkCoordinate> target
+    ) {
+        Objects.requireNonNull(target, "target");
+        for (long key : entitiesByChunk.keySet()) {
+            target.add(new WorldChunkResidencyManager.ChunkCoordinate(
+                    (int) (key >> 32), (int) key));
+        }
     }
 
     private void index(WorldItemEntity entity) {

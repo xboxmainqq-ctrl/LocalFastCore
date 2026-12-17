@@ -69,6 +69,28 @@ class MobSpawnerManagerTest {
     }
 
     @Test
+    void indexedPlayerActivationFindsPlayersAcrossChunkBoundaries() {
+        World world = createWorld();
+        world.setBlock(15, 65, 0, BlockType.SPAWNER);
+        MobSpawnerManager manager = new MobSpawnerManager();
+        assertTrue(manager.register(15, 65, 0, 0));
+        // Enough spawners to make building the player index cheaper than repeated scans.
+        assertTrue(manager.register(128, 65, 0, 0));
+        assertTrue(manager.register(256, 65, 0, 0));
+        assertTrue(manager.register(384, 65, 0, 0));
+        List<MobSpawnerManager.PlayerPosition> players = new java.util.ArrayList<>();
+        for (int i = 0; i < 16; i++) {
+            players.add(new MobSpawnerManager.PlayerPosition(100 + i * 16, 65, 100));
+        }
+        // Exactly 16 blocks from the spawner center, in the adjacent chunk.
+        players.add(new MobSpawnerManager.PlayerPosition(31.5, 65.5, 0.5));
+
+        var result = manager.tick(world, 1, players, request -> false);
+
+        assertEquals(1, result.activeSpawners());
+    }
+
+    @Test
     void nearbySameTypeCapPreventsMoreSpawns() {
         World world = createWorld();
         MobSpawnerManager manager = world.mobSpawners();
@@ -189,6 +211,29 @@ class MobSpawnerManagerTest {
         assertEquals(MobSpawnerManager.MAX_SPAWNERS_PER_TICK, second.processedSpawners());
         assertEquals(0, duplicate.processedSpawners());
         assertEquals(0, world.loadedChunkCount());
+    }
+
+    @Test
+    void removingAndReregisteringSpawnerKeepsRoundRobinQueueUnique() {
+        World world = new World("spawner-queue-reinsert-test", 0L, new FlatWorldGenerator());
+        MobSpawnerManager manager = new MobSpawnerManager();
+        int count = MobSpawnerManager.MAX_SPAWNERS_PER_TICK + 1;
+        for (int i = 0; i < count; i++) {
+            assertTrue(manager.register(i * 16, 65, 0, 0));
+        }
+
+        var first = manager.tick(world, 1, List.of(), request -> true);
+        assertEquals(MobSpawnerManager.MAX_SPAWNERS_PER_TICK, first.processedSpawners());
+
+        int lastX = (count - 1) * 16;
+        assertTrue(manager.remove(lastX, 65, 0));
+        assertTrue(manager.register(lastX, 65, 0, 2));
+
+        var second = manager.tick(world, 2, List.of(), request -> true);
+        var third = manager.tick(world, 3, List.of(), request -> true);
+        assertEquals(MobSpawnerManager.MAX_SPAWNERS_PER_TICK, second.processedSpawners());
+        assertEquals(MobSpawnerManager.MAX_SPAWNERS_PER_TICK, third.processedSpawners());
+        assertEquals(count, third.trackedSpawners());
     }
 
     @Test

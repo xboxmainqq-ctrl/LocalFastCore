@@ -1,7 +1,9 @@
 package ru.nexora.world;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +27,8 @@ public final class MobSpawnerManager {
 
     private final Map<Position, MobSpawnerState> spawners = new LinkedHashMap<>();
     private final Map<Position, Long> lastVisitedTicks = new LinkedHashMap<>();
+    // Queue contains each registered position exactly once and rotates in O(batch size).
+    private final Deque<Position> tickQueue = new ArrayDeque<>();
     private final MobSpawnerStorage storage;
 
     public MobSpawnerManager() {
@@ -49,6 +53,7 @@ public final class MobSpawnerManager {
                 throw new IOException("Duplicate mob spawner position");
             }
             lastVisitedTicks.put(position, nowTick);
+            tickQueue.addLast(position);
         }
     }
 
@@ -89,12 +94,14 @@ public final class MobSpawnerManager {
                 MobSpawnerState.DEFAULT_DELAY_TICKS, safeNextTick(currentTick,
                 MobSpawnerState.DEFAULT_DELAY_TICKS)));
         lastVisitedTicks.put(position, currentTick);
+        tickQueue.addLast(position);
         return true;
     }
 
     public synchronized boolean remove(int x, int y, int z) {
         Position position = new Position(x, y, z);
         lastVisitedTicks.remove(position);
+        tickQueue.remove(position);
         return spawners.remove(position) != null;
     }
 
@@ -113,7 +120,7 @@ public final class MobSpawnerManager {
         }
     }
 
-    public TickResult tick(World world, long currentTick, List<PlayerPosition> players,
+    public TickResult tick(World world, long currentTick, List<? extends PlayerPositionView> players,
                            Predicate<SpawnRequest> spawnHandler) {
         Objects.requireNonNull(world, "world");
         Objects.requireNonNull(players, "players");
@@ -132,23 +139,29 @@ public final class MobSpawnerManager {
             lastProcessedTick = currentTick;
 
             // Never let a large number of placed spawners monopolize one AI update.
-            // Round-robin selection guarantees every registered spawner gets a turn.
-            List<MobSpawnerState> all = List.copyOf(spawners.values());
-            int processCount = Math.min(all.size(), MAX_SPAWNERS_PER_TICK);
+            // Rotate a dedicated queue so selecting 128 entries does not copy or scan
+            // all 10,000 registered spawners on every tick.
+            int processCount = Math.min(spawners.size(), MAX_SPAWNERS_PER_TICK);
             snapshot = new ArrayList<>(processCount);
-            if (!all.isEmpty()) {
-                int start = Math.floorMod(nextSpawnerCursor, all.size());
-                for (int i = 0; i < processCount; i++) {
-                    snapshot.add(all.get((start + i) % all.size()));
+            for (int i = 0; i < processCount; i++) {
+                Position position = tickQueue.pollFirst();
+                if (position == null) break; // Defensive recovery if bookkeeping is inconsistent.
+                MobSpawnerState state = spawners.get(position);
+                if (state != null) {
+                    snapshot.add(state);
+                    tickQueue.addLast(position);
                 }
-                nextSpawnerCursor = (start + processCount) % all.size();
-            } else {
-                nextSpawnerCursor = 0;
             }
         }
         if (snapshot.isEmpty()) {
             return new TickResult(tracked, 0, 0, 0, 0, 0, 0);
         }
+        // For larger player populations, index positions once instead of scanning
+        // every player for each of the up to 128 spawners in this batch.
+        boolean indexingCheaper = (long) players.size() * snapshot.size()
+                > players.size() + (long) snapshot.size() * 9L;
+        Map<Long, List<PlayerPositionView>> playersByChunk = indexingCheaper
+                ? indexPlayersByChunk(players) : null;
         Map<Long, List<WorldLivingEntity>> livingByChunk = null;
         List<SpawnRequest> spawnedThisTick = new ArrayList<>();
         int active = 0;
@@ -167,7 +180,7 @@ public final class MobSpawnerManager {
                 remove(state.x(), state.y(), state.z());
                 continue;
             }
-            if (!isPlayerNearby(state, players)) {
+            if (!isPlayerNearby(state, players, playersByChunk)) {
                 synchronized (this) { inactiveTicks++; }
                 pauseTimer(state, spawnerElapsedTicks);
                 continue;
@@ -259,18 +272,50 @@ public final class MobSpawnerManager {
                 current.withNextSpawnTick(safeNextTick(currentTick, current.delayTicks())));
     }
 
-    private static boolean isPlayerNearby(MobSpawnerState state, List<PlayerPosition> players) {
+    private static Map<Long, List<PlayerPositionView>> indexPlayersByChunk(List<? extends PlayerPositionView> players) {
+        Map<Long, List<PlayerPositionView>> indexed = new HashMap<>();
+        for (PlayerPositionView player : players) {
+            int chunkX = (int) Math.floor(player.x() / 16.0);
+            int chunkZ = (int) Math.floor(player.z() / 16.0);
+            indexed.computeIfAbsent(chunkKey(chunkX, chunkZ), ignored -> new ArrayList<>()).add(player);
+        }
+        return indexed;
+    }
+
+    private static boolean isPlayerNearby(MobSpawnerState state, List<? extends PlayerPositionView> players,
+                                          Map<Long, List<PlayerPositionView>> playersByChunk) {
         double centerX = state.x() + 0.5;
         double centerY = state.y() + 0.5;
         double centerZ = state.z() + 0.5;
         double radiusSquared = ACTIVATION_RADIUS * ACTIVATION_RADIUS;
-        for (PlayerPosition player : players) {
-            double dx = player.x() - centerX;
-            double dy = player.y() - centerY;
-            double dz = player.z() - centerZ;
-            if (dx * dx + dy * dy + dz * dz <= radiusSquared) return true;
+        if (playersByChunk == null) {
+            for (PlayerPositionView player : players) {
+                if (withinActivationRadius(player, centerX, centerY, centerZ, radiusSquared)) return true;
+            }
+            return false;
+        }
+        int centerChunkX = Math.floorDiv(state.x(), 16);
+        int centerChunkZ = Math.floorDiv(state.z(), 16);
+        for (int offsetX = -1; offsetX <= 1; offsetX++) {
+            for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                List<PlayerPositionView> nearby = playersByChunk.get(
+                        chunkKey(centerChunkX + offsetX, centerChunkZ + offsetZ));
+                if (nearby == null) continue;
+                for (PlayerPositionView player : nearby) {
+                    if (withinActivationRadius(player, centerX, centerY, centerZ, radiusSquared)) return true;
+                }
+            }
         }
         return false;
+    }
+
+    private static boolean withinActivationRadius(PlayerPositionView player, double centerX,
+                                                   double centerY, double centerZ,
+                                                   double radiusSquared) {
+        double dx = player.x() - centerX;
+        double dy = player.y() - centerY;
+        double dz = player.z() - centerZ;
+        return dx * dx + dy * dy + dz * dz <= radiusSquared;
     }
 
     private static int countNearby(
@@ -371,7 +416,7 @@ public final class MobSpawnerManager {
 
     private record Position(int x, int y, int z) { }
 
-    public record PlayerPosition(double x, double y, double z) {
+    public record PlayerPosition(double x, double y, double z) implements PlayerPositionView {
         public PlayerPosition {
             if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
                 throw new IllegalArgumentException("Player position must be finite");

@@ -6,6 +6,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WorldLivingEntityManagerTest {
     @Test
+    void occupiedChunkCollectionUsesSpatialIndexAndDeduplicatesActorsPerChunk() {
+        WorldLivingEntityManager manager = new WorldLivingEntityManager();
+        manager.spawn("minecraft:zombie", 20, 1, 64, 1);
+        manager.spawn("minecraft:skeleton", 20, 14, 64, 14);
+        manager.spawn("minecraft:creeper", 20, 32, 64, 0);
+
+        java.util.Set<WorldChunkResidencyManager.ChunkCoordinate> chunks = new java.util.HashSet<>();
+        manager.collectOccupiedChunkCoordinates(chunks);
+
+        assertEquals(java.util.Set.of(
+                new WorldChunkResidencyManager.ChunkCoordinate(0, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0)), chunks);
+    }
+
+    @Test
     void spawnsTracksDamagesAndRemovesLivingActors() {
         WorldLivingEntityManager manager = new WorldLivingEntityManager();
         WorldLivingEntity zombie = manager.spawn(
@@ -57,6 +72,43 @@ class WorldLivingEntityManagerTest {
         assertEquals(1, afterRemove.totalEntities());
         assertTrue(afterRemove.residentEntities().isEmpty());
         assertEquals(dormant.runtimeId(), manager.snapshot().getFirst().runtimeId());
+    }
+
+    @Test
+    void residentSnapshotsStayOrderedAcrossChunksWithoutDuplicateActors() {
+        WorldLivingEntityManager manager = new WorldLivingEntityManager();
+        WorldLivingEntity first = manager.spawn("minecraft:zombie", 20, 32, 64, 0);
+        WorldLivingEntity second = manager.spawn("minecraft:skeleton", 20, 0, 64, 0);
+        WorldLivingEntity third = manager.spawn("minecraft:spider", 20, -16, 64, 0);
+
+        var snapshot = manager.snapshotInChunks(new java.util.HashSet<>(java.util.List.of(
+                new WorldChunkResidencyManager.ChunkCoordinate(-1, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(0, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0))));
+
+        assertEquals(java.util.List.of(first, second, third), snapshot.residentEntities());
+        assertEquals(3, snapshot.residentEntities().stream()
+                .map(WorldLivingEntity::runtimeId).distinct().count());
+    }
+
+    @Test
+    void packedChunkKeySnapshotMatchesCoordinateSnapshotWithoutTemporaryCoordinates() {
+        WorldLivingEntityManager manager = new WorldLivingEntityManager();
+        WorldLivingEntity first = manager.spawn("minecraft:zombie", 20, 32, 64, 0);
+        WorldLivingEntity second = manager.spawn("minecraft:skeleton", 20, 0, 64, 0);
+        manager.spawn("minecraft:spider", 20, 160, 64, 160);
+
+        java.util.Set<Long> keys = java.util.Set.of(
+                (2L << 32), 0L, (2L << 32) | 2L);
+        var packed = manager.snapshotInChunkKeys(keys);
+        var coordinates = manager.snapshotInChunks(java.util.Set.of(
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(0, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 2)));
+
+        assertEquals(java.util.List.of(first, second), packed.residentEntities());
+        assertEquals(coordinates, packed);
     }
 
     @Test

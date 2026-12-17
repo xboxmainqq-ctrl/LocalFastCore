@@ -3,9 +3,10 @@ package ru.nexora.network.bedrock;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 /**
  * Global time-window budget for chunk packet encoding/publication.
@@ -26,7 +27,8 @@ final class ChunkStreamingBudget {
     private final long idleSessionNanos;
     private final ArrayDeque<String> rotation = new ArrayDeque<>();
     private final Set<String> registered = new HashSet<>();
-    private final Map<String, Long> lastSeen = new HashMap<>();
+    private final Map<String, Long> idleDeadlineBySession = new HashMap<>();
+    private final NavigableMap<Long, Set<String>> sessionsByIdleDeadline = new TreeMap<>();
     private final Map<String, Integer> sessionUsage = new HashMap<>();
     private long windowStartedAt = Long.MIN_VALUE;
     private int globalUsage;
@@ -52,7 +54,7 @@ final class ChunkStreamingBudget {
         }
         advanceWindow(nowNanos);
         evictIdleSessions(nowNanos);
-        lastSeen.put(sessionKey, nowNanos);
+        refreshIdleDeadline(sessionKey, nowNanos);
         if (registered.add(sessionKey)) rotation.addLast(sessionKey);
         if (!sessionKey.equals(rotation.peekFirst())) return false;
 
@@ -76,7 +78,7 @@ final class ChunkStreamingBudget {
         advanceWindow(nowNanos);
         evictIdleSessions(nowNanos);
         if (registered.contains(sessionKey)) {
-            lastSeen.put(sessionKey, nowNanos);
+            refreshIdleDeadline(sessionKey, nowNanos);
             rotation.remove(sessionKey);
             rotation.addLast(sessionKey);
         }
@@ -91,7 +93,7 @@ final class ChunkStreamingBudget {
     synchronized void unregister(String sessionKey) {
         registered.remove(sessionKey);
         rotation.remove(sessionKey);
-        lastSeen.remove(sessionKey);
+        removeIdleDeadline(sessionKey);
         sessionUsage.remove(sessionKey);
     }
 
@@ -118,19 +120,39 @@ final class ChunkStreamingBudget {
         }
     }
 
+    private void refreshIdleDeadline(String sessionKey, long nowNanos) {
+        removeIdleDeadline(sessionKey);
+        long deadline = saturatedAdd(nowNanos, idleSessionNanos);
+        idleDeadlineBySession.put(sessionKey, deadline);
+        sessionsByIdleDeadline.computeIfAbsent(deadline, ignored -> new HashSet<>()).add(sessionKey);
+    }
+
+    private void removeIdleDeadline(String sessionKey) {
+        Long deadline = idleDeadlineBySession.remove(sessionKey);
+        if (deadline == null) return;
+        sessionsByIdleDeadline.computeIfPresent(deadline, (ignored, sessions) -> {
+            sessions.remove(sessionKey);
+            return sessions.isEmpty() ? null : sessions;
+        });
+    }
+
     private void evictIdleSessions(long nowNanos) {
-        Iterator<Map.Entry<String, Long>> iterator = lastSeen.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<String, Long> entry = iterator.next();
-            long seen = entry.getValue();
-            if (nowNanos < seen || nowNanos - seen > idleSessionNanos) {
-                String sessionKey = entry.getKey();
-                iterator.remove();
+        // System.nanoTime is monotonic. Poll only expired deadlines instead of
+        // scanning every active player on each chunk admission attempt.
+        while (!sessionsByIdleDeadline.isEmpty()
+                && sessionsByIdleDeadline.firstKey() < nowNanos) {
+            Map.Entry<Long, Set<String>> expired = sessionsByIdleDeadline.pollFirstEntry();
+            for (String sessionKey : expired.getValue()) {
+                idleDeadlineBySession.remove(sessionKey, expired.getKey());
                 registered.remove(sessionKey);
                 rotation.remove(sessionKey);
                 sessionUsage.remove(sessionKey);
             }
         }
+    }
+
+    private static long saturatedAdd(long value, long increment) {
+        return value > Long.MAX_VALUE - increment ? Long.MAX_VALUE : value + increment;
     }
 
     private void rotateHead() {

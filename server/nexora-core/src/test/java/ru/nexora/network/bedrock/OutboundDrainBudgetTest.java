@@ -66,6 +66,24 @@ class OutboundDrainBudgetTest {
     }
 
     @Test
+    void refreshingSessionMovesItsIdleDeadlineWithoutStaleEviction() {
+        OutboundDrainBudget budget = new OutboundDrainBudget(100, 8, 100, 8, 100, 200);
+
+        assertTrue(budget.tryAcquire("idle-player", 10, 0));
+        assertFalse(budget.tryAcquire("active-player", 10, 10));
+        assertTrue(budget.tryAcquire("idle-player", 10, 150));
+        assertTrue(budget.tryAcquire("active-player", 10, 201));
+
+        budget.globalFrames(201);
+        assertEquals(2, budget.queuedSessions(),
+                "Refreshing a peer must replace, not retain, its old idle deadline");
+
+        budget.globalFrames(351);
+        assertEquals(1, budget.queuedSessions(),
+                "Only the peer whose refreshed idle deadline expired should be evicted");
+    }
+
+    @Test
     void distributesGlobalCapacityAcrossOneHundredTwentyEightSessionsAcrossWindows() {
         int sessionCount = 128;
         OutboundDrainBudget budget = new OutboundDrainBudget(

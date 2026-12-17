@@ -158,7 +158,9 @@ public final class MobSpawnerManager {
         }
         // For larger player populations, index positions once instead of scanning
         // every player for each of the up to 128 spawners in this batch.
-        Map<Long, List<PlayerPosition>> playersByChunk = players.size() >= 16
+        boolean indexingCheaper = (long) players.size() * snapshot.size()
+                > players.size() + (long) snapshot.size() * 9L;
+        Map<Long, List<PlayerPosition>> playersByChunk = indexingCheaper
                 ? indexPlayersByChunk(players) : null;
         Map<Long, List<WorldLivingEntity>> livingByChunk = null;
         List<SpawnRequest> spawnedThisTick = new ArrayList<>();

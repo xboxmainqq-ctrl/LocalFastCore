@@ -3,7 +3,8 @@ package ru.nexora.network.bedrock;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,7 +36,10 @@ final class OutboundDrainBudget {
     private final long idleSessionNanos;
     private final ArrayDeque<String> rotation = new ArrayDeque<>();
     private final Set<String> registered = new HashSet<>();
-    private final Map<String, Long> lastSeen = new HashMap<>();
+    // Deadline index makes idle cleanup proportional to expired sessions rather than
+    // scanning every connected peer for every outbound frame.
+    private final Map<String, Long> idleDeadlineBySession = new HashMap<>();
+    private final NavigableMap<Long, Set<String>> sessionsByIdleDeadline = new TreeMap<>();
     private final Map<String, Usage> sessionUsage = new HashMap<>();
     private long windowStartedAt = Long.MIN_VALUE;
     private int globalFrames;
@@ -67,7 +71,7 @@ final class OutboundDrainBudget {
         if (frameBytes < 1) throw new IllegalArgumentException("frameBytes must be positive");
         advanceWindow(nowNanos);
         evictIdleSessions(nowNanos);
-        lastSeen.put(sessionKey, nowNanos);
+        refreshIdleDeadline(sessionKey, nowNanos);
         if (registered.add(sessionKey)) rotation.addLast(sessionKey);
         if (!sessionKey.equals(rotation.peekFirst())) return false;
 
@@ -94,7 +98,7 @@ final class OutboundDrainBudget {
     synchronized void unregister(String sessionKey) {
         registered.remove(sessionKey);
         rotation.remove(sessionKey);
-        lastSeen.remove(sessionKey);
+        removeIdleDeadline(sessionKey);
         sessionUsage.remove(sessionKey);
     }
 
@@ -124,19 +128,43 @@ final class OutboundDrainBudget {
         }
     }
 
+    private void refreshIdleDeadline(String sessionKey, long nowNanos) {
+        removeIdleDeadline(sessionKey);
+        long deadline = saturatedAdd(nowNanos, idleSessionNanos);
+        idleDeadlineBySession.put(sessionKey, deadline);
+        sessionsByIdleDeadline.computeIfAbsent(deadline, ignored -> new HashSet<>())
+                .add(sessionKey);
+    }
+
+    private void removeIdleDeadline(String sessionKey) {
+        Long deadline = idleDeadlineBySession.remove(sessionKey);
+        if (deadline == null) return;
+        Set<String> sessions = sessionsByIdleDeadline.get(deadline);
+        if (sessions == null) return;
+        sessions.remove(sessionKey);
+        if (sessions.isEmpty()) sessionsByIdleDeadline.remove(deadline);
+    }
+
     private void evictIdleSessions(long nowNanos) {
-        Iterator<Map.Entry<String, Long>> iterator = lastSeen.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<String, Long> entry = iterator.next();
-            long seen = entry.getValue();
-            if (nowNanos < seen || nowNanos - seen > idleSessionNanos) {
-                String sessionKey = entry.getKey();
-                iterator.remove();
+        // nanoTime is monotonic. Only deadlines that have actually expired are
+        // visited; active sessions do not add O(player-count) work per frame.
+        while (!sessionsByIdleDeadline.isEmpty()
+                && sessionsByIdleDeadline.firstKey() < nowNanos) {
+            Map.Entry<Long, Set<String>> expired =
+                    sessionsByIdleDeadline.pollFirstEntry();
+            for (String sessionKey : expired.getValue()) {
+                idleDeadlineBySession.remove(sessionKey, expired.getKey());
                 registered.remove(sessionKey);
                 rotation.remove(sessionKey);
                 sessionUsage.remove(sessionKey);
             }
         }
+    }
+
+    private static long saturatedAdd(long value, long positiveDelta) {
+        long result = value + positiveDelta;
+        return (((value ^ result) & (positiveDelta ^ result)) < 0)
+                ? Long.MAX_VALUE : result;
     }
 
     private void rotateHead() {

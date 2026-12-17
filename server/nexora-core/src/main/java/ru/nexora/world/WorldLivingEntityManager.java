@@ -316,6 +316,16 @@ public final class WorldLivingEntityManager {
                 (int) Math.floor(entity.z() / 16.0));
     }
 
+    /** Adds one coordinate per occupied chunk without snapshotting every actor. */
+    public synchronized void collectOccupiedChunkCoordinates(
+            Set<WorldChunkResidencyManager.ChunkCoordinate> target
+    ) {
+        Objects.requireNonNull(target, "target");
+        for (ChunkKey chunk : entitiesByChunk.keySet()) {
+            target.add(new WorldChunkResidencyManager.ChunkCoordinate(chunk.x(), chunk.z()));
+        }
+    }
+
     public int size() {
         return entityCount.get();
     }

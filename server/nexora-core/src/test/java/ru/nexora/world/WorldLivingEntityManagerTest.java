@@ -78,6 +78,25 @@ class WorldLivingEntityManagerTest {
     }
 
     @Test
+    void packedChunkKeySnapshotMatchesCoordinateSnapshotWithoutTemporaryCoordinates() {
+        WorldLivingEntityManager manager = new WorldLivingEntityManager();
+        WorldLivingEntity first = manager.spawn("minecraft:zombie", 20, 32, 64, 0);
+        WorldLivingEntity second = manager.spawn("minecraft:skeleton", 20, 0, 64, 0);
+        manager.spawn("minecraft:spider", 20, 160, 64, 160);
+
+        java.util.Set<Long> keys = java.util.Set.of(
+                (2L << 32), 0L, (2L << 32) | 2L);
+        var packed = manager.snapshotInChunkKeys(keys);
+        var coordinates = manager.snapshotInChunks(java.util.Set.of(
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(0, 0),
+                new WorldChunkResidencyManager.ChunkCoordinate(2, 2)));
+
+        assertEquals(java.util.List.of(first, second), packed.residentEntities());
+        assertEquals(coordinates, packed);
+    }
+
+    @Test
     void infersUndeadAndArthropodFamiliesForCombatEnchantments() {
         assertEquals(WorldLivingEntity.Family.UNDEAD,
                 WorldLivingEntity.familyForIdentifier("minecraft:zombie"));

@@ -88,18 +88,22 @@ public final class WorldLivingEntityManager {
     public synchronized ChunkSnapshot snapshotInChunks(
             java.util.Set<WorldChunkResidencyManager.ChunkCoordinate> chunks) {
         Objects.requireNonNull(chunks, "chunks");
-        java.util.Set<Long> selected = new java.util.TreeSet<>();
+        // Gather directly into a contiguous list instead of building a TreeSet of
+        // boxed IDs. Each actor belongs to exactly one chunk, so resident chunk sets
+        // cannot contribute duplicate IDs. Sort the much cheaper reference list once
+        // to preserve deterministic runtime-ID order regardless of chunk iteration.
+        List<WorldLivingEntity> result = new ArrayList<>();
         for (WorldChunkResidencyManager.ChunkCoordinate coordinate : chunks) {
             if (coordinate == null) continue;
-            java.util.Set<Long> ids = entitiesByChunk.get(new ChunkKey(
+            Set<Long> ids = entitiesByChunk.get(new ChunkKey(
                     coordinate.chunkX(), coordinate.chunkZ()));
-            if (ids != null) selected.addAll(ids);
+            if (ids == null) continue;
+            for (long id : ids) {
+                WorldLivingEntity entity = entities.get(id);
+                if (entity != null) result.add(entity);
+            }
         }
-        List<WorldLivingEntity> result = new ArrayList<>(selected.size());
-        for (long id : selected) {
-            WorldLivingEntity entity = entities.get(id);
-            if (entity != null) result.add(entity);
-        }
+        result.sort(java.util.Comparator.comparingLong(WorldLivingEntity::runtimeId));
         return new ChunkSnapshot(entityCount.get(), result);
     }
 

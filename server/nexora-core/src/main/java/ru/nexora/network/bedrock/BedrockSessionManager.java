@@ -7421,16 +7421,11 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
     /** Reconciles server-owned mobs and projectiles against the recipient's loaded chunk set. */
     private void syncVisibleWorldActors(String recipientNetworkId, SessionState recipient) {
         if (!recipient.clientInitialized || recipient.rejected) return;
-        java.util.Set<ru.nexora.world.WorldChunkResidencyManager.ChunkCoordinate> residentChunks =
-                new java.util.HashSet<>(recipient.sentChunkKeys.size());
-        for (long chunkKey : recipient.sentChunkKeys) {
-            residentChunks.add(new ru.nexora.world.WorldChunkResidencyManager.ChunkCoordinate(
-                    (int) (chunkKey >> 32), (int) chunkKey));
-        }
-        // The living-actor manager maintains a chunk index, so a newly published view
-        // only visits mobs in those chunks rather than every dormant world actor.
+        // The living-actor manager consumes the already-packed chunk keys directly,
+        // avoiding a temporary HashSet and one coordinate object per visible chunk.
+        // Its spatial index visits only actors in the recipient's published view.
         for (WorldLivingEntity entity : world.livingEntities()
-                .snapshotInChunks(residentChunks).residentEntities()) {
+                .snapshotInChunkKeys(recipient.sentChunkKeys).residentEntities()) {
             if (!isWorldPositionVisible(recipient, entity.x(), entity.z())
                     || !recipient.visibleLivingEntityIds.add(entity.runtimeId())) continue;
             actorReplicationIndex.addActorViewer(entity.runtimeId(), recipientNetworkId);

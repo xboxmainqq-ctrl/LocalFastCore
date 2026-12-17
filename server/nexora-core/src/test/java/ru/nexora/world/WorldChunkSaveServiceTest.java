@@ -92,6 +92,54 @@ class WorldChunkSaveServiceTest {
     }
 
     @Test
+    void forcedShutdownCompletesRunningSaveFutureWhenWorkerCannotBeInterrupted() throws Exception {
+        WorldStorage storage = new WorldStorage(temporaryDirectory, "NEXORA");
+        WorldChunkSaveService service = new WorldChunkSaveService(storage, 1, 4);
+        WorldChunk chunk = new WorldChunk(19, -23);
+        chunk.setBlock(1, 70, 1, BlockType.GOLD_BLOCK);
+        CompletableFuture<Void> pending;
+        Thread closer = new Thread(() -> {
+            try {
+                service.close();
+            } catch (CompletionException expected) {
+                // close() reports the deliberate interruption after failing pending work.
+            }
+        }, "nexora-test-save-close");
+
+        synchronized (chunk) {
+            pending = service.request(chunk);
+            long workerDeadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+            while (service.activeWorkers() == 0 && System.nanoTime() < workerDeadline) {
+                Thread.sleep(1);
+            }
+            assertEquals(1, service.activeWorkers(),
+                    "the save worker should be blocked acquiring the chunk snapshot");
+            closer.start();
+
+            long closeDeadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+            while (closer.getState() != Thread.State.TIMED_WAITING
+                    && System.nanoTime() < closeDeadline) {
+                Thread.sleep(1);
+            }
+            assertEquals(Thread.State.TIMED_WAITING, closer.getState(),
+                    "close() should be waiting for the active save");
+            closer.interrupt();
+
+            long completionDeadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+            while (!pending.isCompletedExceptionally() && System.nanoTime() < completionDeadline) {
+                Thread.sleep(1);
+            }
+            assertTrue(pending.isCompletedExceptionally(),
+                    "running save futures must not remain pending after forced shutdown");
+            assertEquals(0, service.inFlightSaves());
+        }
+
+        closer.join(7_000);
+        assertFalse(closer.isAlive());
+        assertTrue(chunk.isDirty(), "an abandoned save must not mark the chunk persisted");
+    }
+
+    @Test
     void rejectsNewDirtySaveRequestsAfterShutdownWithoutMarkingThemPersisted() throws Exception {
         WorldStorage storage = new WorldStorage(temporaryDirectory, "NEXORA");
         WorldChunkSaveService service = new WorldChunkSaveService(storage, 1, 4);

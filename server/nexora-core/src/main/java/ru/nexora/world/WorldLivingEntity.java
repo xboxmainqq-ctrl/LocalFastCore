@@ -92,10 +92,30 @@ public record WorldLivingEntity(
         };
     }
 
+    /** Stable on-disk family identifiers. Never derive persisted values from enum ordinals. */
     public enum Family {
-        NORMAL,
-        UNDEAD,
-        ARTHROPOD
+        NORMAL(0),
+        UNDEAD(1),
+        ARTHROPOD(2);
+
+        private final int persistentId;
+
+        Family(int persistentId) {
+            this.persistentId = persistentId;
+        }
+
+        public int persistentId() {
+            return persistentId;
+        }
+
+        public static Family fromPersistentId(int persistentId) {
+            return switch (persistentId) {
+                case 0 -> NORMAL;
+                case 1 -> UNDEAD;
+                case 2 -> ARTHROPOD;
+                default -> throw new IllegalArgumentException("Unknown living actor family ID: " + persistentId);
+            };
+        }
     }
 
     private static boolean finite(double... values) {

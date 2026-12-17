@@ -121,6 +121,10 @@ public final class WorldChunkLoadService implements AutoCloseable {
                             "Unable to asynchronously load NEXORA chunk " + chunkX + "," + chunkZ, failure));
                 } catch (RuntimeException failure) {
                     result.completeExceptionally(failure);
+                } catch (Error failure) {
+                    // A fatal worker failure must not strand callers on an incomplete future.
+                    result.completeExceptionally(failure);
+                    throw failure;
                 } finally {
                     inFlight.remove(key, result);
                     synchronized (WorldChunkLoadService.this) {
@@ -219,14 +223,34 @@ public final class WorldChunkLoadService implements AutoCloseable {
         try {
             if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
                 executor.shutdownNow();
+                failOutstandingLoads(new IllegalStateException(
+                        "NEXORA chunk I/O workers were stopped after the shutdown timeout"));
                 if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
                     throw new IllegalStateException("NEXORA chunk I/O workers did not stop");
                 }
             }
         } catch (InterruptedException interrupted) {
             executor.shutdownNow();
+            failOutstandingLoads(new CompletionException(
+                    "NEXORA chunk load was abandoned after shutdown interruption", interrupted));
             Thread.currentThread().interrupt();
             throw new CompletionException("Interrupted while stopping NEXORA chunk I/O workers", interrupted);
         }
+    }
+
+    /**
+     * Completes every remaining request when forced shutdown prevents workers from
+     * guaranteeing completion. A loader may ignore interruption, so futures must
+     * not remain pending indefinitely after close() has already failed.
+     */
+    private synchronized void failOutstandingLoads(RuntimeException failure) {
+        for (CompletableFuture<Optional<WorldChunk>> future : inFlight.values()) {
+            future.completeExceptionally(failure);
+        }
+        inFlight.clear();
+        queuedFutures.clear();
+        pendingBySession.clear();
+        sessionRotation.clear();
+        queuedLoads = 0;
     }
 }

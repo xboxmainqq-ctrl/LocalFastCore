@@ -209,6 +209,85 @@ class WorldChunkLoadServiceTest {
     }
 
     @Test
+    void workerErrorCompletesLoadFutureAndReleasesCoordinateForRetry() throws Exception {
+        AtomicInteger attempts = new AtomicInteger();
+        WorldChunkLoadService service = new WorldChunkLoadService((x, z) -> {
+            if (attempts.getAndIncrement() == 0) throw new AssertionError("fatal storage worker failure");
+            return Optional.of(new WorldChunk(x, z));
+        }, 1, 2);
+        try {
+            var failed = service.request("player-a", 17, -4);
+            ExecutionException failure = assertThrows(ExecutionException.class,
+                    () -> failed.get(5, TimeUnit.SECONDS));
+            assertInstanceOf(AssertionError.class, failure.getCause());
+
+            long cleanupDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(1);
+            while (service.inFlightLoads() != 0 && System.nanoTime() < cleanupDeadline) {
+                Thread.sleep(1);
+            }
+            assertEquals(0, service.inFlightLoads());
+            assertEquals(0, service.queuedLoads());
+
+            WorldChunk restored = service.request("player-a", 17, -4)
+                    .get(5, TimeUnit.SECONDS).orElseThrow();
+            assertEquals(17, restored.chunkX());
+            assertEquals(-4, restored.chunkZ());
+            assertEquals(2, attempts.get());
+        } finally {
+            service.close();
+        }
+    }
+
+    @Test
+    void forcedShutdownCompletesRequestsEvenWhenLoaderIgnoresInterruption() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        WorldChunkLoadService service = new WorldChunkLoadService((x, z) -> {
+            started.countDown();
+            boolean released = false;
+            while (!released) {
+                try {
+                    released = release.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException ignored) {
+                    // Simulate a storage provider that cannot cancel its underlying I/O.
+                }
+            }
+            return Optional.of(new WorldChunk(x, z));
+        }, 1, 2);
+        var pending = service.request("slow-disk", 41, -9);
+        Thread closer = new Thread(() -> {
+            try {
+                service.close();
+            } catch (java.util.concurrent.CompletionException failure) {
+                // Expected: the close thread is deliberately interrupted below.
+            }
+        }, "nexora-test-load-close");
+        try {
+            assertTrue(started.await(2, TimeUnit.SECONDS));
+            closer.start();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+            while (closer.getState() != Thread.State.TIMED_WAITING
+                    && System.nanoTime() < deadline) {
+                Thread.sleep(1);
+            }
+            assertEquals(Thread.State.TIMED_WAITING, closer.getState(),
+                    "close() should be waiting for the active storage read");
+            closer.interrupt();
+            closer.join(2_000);
+
+            assertFalse(closer.isAlive());
+            assertTrue(pending.isCompletedExceptionally(),
+                    "forced shutdown must not leave callers waiting on an uncancellable read");
+            assertEquals(0, service.inFlightLoads());
+        } finally {
+            release.countDown();
+            closer.interrupt();
+            closer.join(2_000);
+            service.close();
+        }
+    }
+
+    @Test
     void rejectsInvalidWorkerAndQueueBudgets() {
         assertThrows(IllegalArgumentException.class,
                 () -> new WorldChunkLoadService((x, z) -> Optional.empty(), 0, 1));

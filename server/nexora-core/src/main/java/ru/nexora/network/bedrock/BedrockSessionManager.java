@@ -3833,20 +3833,15 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
         // target scans with a bounded 3x3 cell lookup and O(1) provoker lookup.
         ru.nexora.combat.PlayerTargetIndex playerTargetIndex =
                 new ru.nexora.combat.PlayerTargetIndex(targets);
+        // Pin occupied chunks directly from the managers' spatial indexes. This
+        // avoids copying and walking every entity snapshot just to rediscover the
+        // small set of chunks that contain active world actors.
         Set<WorldChunkResidencyManager.ChunkCoordinate> entityChunks = new HashSet<>();
-        for (WorldLivingEntity entity : world.livingEntities().snapshot()) {
-            entityChunks.add(new WorldChunkResidencyManager.ChunkCoordinate(
-                    Math.floorDiv((int) Math.floor(entity.x()), 16),
-                    Math.floorDiv((int) Math.floor(entity.z()), 16)));
-        }
+        world.livingEntities().collectOccupiedChunkCoordinates(entityChunks);
         // Dropped items are world-owned actors too: keep their backing chunks
         // resident until pickup/despawn so physics and persistence never target
         // an evicted chunk.
-        for (ru.nexora.world.WorldItemEntity entity : world.itemEntities().snapshot()) {
-            entityChunks.add(new WorldChunkResidencyManager.ChunkCoordinate(
-                    Math.floorDiv((int) Math.floor(entity.x()), 16),
-                    Math.floorDiv((int) Math.floor(entity.z()), 16)));
-        }
+        world.itemEntities().collectOccupiedChunkCoordinates(entityChunks);
         long residencyStartedNanos = nanoTime.getAsLong();
         WorldChunkResidencyManager.ResidencyPlan residencyPlan =
                 chunkResidency.update(playerChunks, entityChunks, Math.max(0L, nowMillis / 50L));

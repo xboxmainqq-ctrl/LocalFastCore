@@ -60,12 +60,17 @@ public final class PlayerPhysics {
         double desiredZ = (strafe * Math.sin(radians) + forward * Math.cos(radians))
                 * (input.sprinting() ? SPRINT_SPEED : WALK_SPEED);
         double control = grounded ? 1.0 : AIR_CONTROL;
-        vx += (desiredX - vx) * Math.min(1.0, control * deltaSeconds * 20.0);
-        vz += (desiredZ - vz) * Math.min(1.0, control * deltaSeconds * 20.0);
-
-        double friction = grounded ? GROUND_FRICTION : AIR_FRICTION;
-        if (inputLength == 0) {
-            double factor = Math.max(0, 1.0 - friction * deltaSeconds);
+        if (inputLength > 0) {
+            // Exponential response makes acceleration independent of how a tick
+            // interval is divided across network input packets.
+            double response = 1.0 - Math.exp(-20.0 * control * deltaSeconds);
+            vx += (desiredX - vx) * response;
+            vz += (desiredZ - vz) * response;
+        } else {
+            // Apply one time-based decay path when there is no directional input;
+            // do not also steer toward zero and double-apply friction.
+            double friction = grounded ? GROUND_FRICTION : AIR_FRICTION;
+            double factor = Math.exp(-friction * deltaSeconds);
             vx *= factor;
             vz *= factor;
         }

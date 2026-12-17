@@ -73,6 +73,29 @@ class PlayerPhysicsTest {
         assertTrue(sprinting.z() > walking.z());
     }
 
+
+    @Test
+    void horizontalAccelerationAndFrictionAreIndependentOfTickPartitioning() {
+        World world = world();
+        PlayerPhysics.State oneStep = PlayerPhysics.spawn(world, 0.5, 65.0, 0.5);
+        PlayerPhysics.State twoSteps = oneStep;
+        PlayerPhysics.Input forward = new PlayerPhysics.Input(0, 1, 0, false, false);
+
+        oneStep = PlayerPhysics.tick(world, oneStep, forward, 0.1);
+        twoSteps = PlayerPhysics.tick(world, twoSteps, forward, 0.05);
+        twoSteps = PlayerPhysics.tick(world, twoSteps, forward, 0.05);
+        assertEquals(oneStep.velocityZ(), twoSteps.velocityZ(), 1.0e-9);
+
+        PlayerPhysics.State coastingOneStep =
+                new PlayerPhysics.State(0.5, 65.0, 0.5, 2.0, 0, 0, true, 0, 0);
+        PlayerPhysics.State coastingTwoSteps = coastingOneStep;
+        PlayerPhysics.Input idle = new PlayerPhysics.Input(0, 0, 0, false, false);
+        coastingOneStep = PlayerPhysics.tick(world, coastingOneStep, idle, 0.1);
+        coastingTwoSteps = PlayerPhysics.tick(world, coastingTwoSteps, idle, 0.05);
+        coastingTwoSteps = PlayerPhysics.tick(world, coastingTwoSteps, idle, 0.05);
+        assertEquals(coastingOneStep.velocityX(), coastingTwoSteps.velocityX(), 1.0e-9);
+    }
+
     @Test
     void horizontalCollisionStopsAtWallWithoutEmbeddingPlayer() {
         World world = world();

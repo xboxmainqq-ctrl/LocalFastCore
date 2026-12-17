@@ -73,6 +73,31 @@ class WorldLivingEntityStorageTest {
         assertArrayEquals(Files.readAllBytes(backup), Files.readAllBytes(primary));
     }
 
+
+    @Test
+    void persistsStableFamilyIdsWithoutDependingOnEnumDeclarationOrder() throws Exception {
+        WorldLivingEntityStorage storage = new WorldLivingEntityStorage(temp, "family-id-contract");
+        assertEquals(0, WorldLivingEntity.Family.NORMAL.persistentId());
+        assertEquals(1, WorldLivingEntity.Family.UNDEAD.persistentId());
+        assertEquals(2, WorldLivingEntity.Family.ARTHROPOD.persistentId());
+        assertEquals(WorldLivingEntity.Family.NORMAL, WorldLivingEntity.Family.fromPersistentId(0));
+        assertEquals(WorldLivingEntity.Family.UNDEAD, WorldLivingEntity.Family.fromPersistentId(1));
+        assertEquals(WorldLivingEntity.Family.ARTHROPOD, WorldLivingEntity.Family.fromPersistentId(2));
+        assertThrows(IllegalArgumentException.class,
+                () -> WorldLivingEntity.Family.fromPersistentId(3));
+
+        java.util.List<WorldLivingEntity> entities = java.util.List.of(
+                new WorldLivingEntity(-11, 11, "minecraft:cow", WorldLivingEntity.Family.NORMAL,
+                        0, 65, 0, 0, 0, 0, 10, 10, 0, 0),
+                new WorldLivingEntity(-12, 12, "minecraft:zombie", WorldLivingEntity.Family.UNDEAD,
+                        1, 65, 0, 0, 0, 0, 20, 20, 0, 0),
+                new WorldLivingEntity(-13, 13, "minecraft:spider", WorldLivingEntity.Family.ARTHROPOD,
+                        2, 65, 0, 0, 0, 0, 16, 16, 0, 0)
+        );
+        storage.save(entities);
+        assertEquals(entities, storage.load());
+    }
+
     @Test
     void rejectsDuplicateLivingActorUniqueIds() throws Exception {
         WorldLivingEntityStorage storage = new WorldLivingEntityStorage(temp, "duplicate-unique-id");

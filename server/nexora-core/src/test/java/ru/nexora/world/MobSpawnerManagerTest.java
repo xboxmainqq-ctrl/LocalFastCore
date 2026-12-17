@@ -210,7 +210,7 @@ class MobSpawnerManagerTest {
         var second = manager.tick(world, 2, List.of(), request -> true);
         var third = manager.tick(world, 3, List.of(), request -> true);
         assertEquals(MobSpawnerManager.MAX_SPAWNERS_PER_TICK, second.processedSpawners());
-        assertEquals(1, third.processedSpawners());
+        assertEquals(MobSpawnerManager.MAX_SPAWNERS_PER_TICK, third.processedSpawners());
         assertEquals(count, third.trackedSpawners());
     }
 

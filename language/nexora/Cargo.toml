@@ -1,0 +1,16 @@
+[package]
+name = "nexora-lang"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "The NEXORA programming language frontend"
+
+[lib]
+name = "nexora_lang"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nexora"
+path = "src/main.rs"
+
+[dependencies]

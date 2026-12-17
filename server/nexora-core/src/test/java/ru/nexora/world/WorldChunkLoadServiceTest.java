@@ -209,6 +209,36 @@ class WorldChunkLoadServiceTest {
     }
 
     @Test
+    void workerErrorCompletesLoadFutureAndReleasesCoordinateForRetry() throws Exception {
+        AtomicInteger attempts = new AtomicInteger();
+        WorldChunkLoadService service = new WorldChunkLoadService((x, z) -> {
+            if (attempts.getAndIncrement() == 0) throw new AssertionError("fatal storage worker failure");
+            return Optional.of(new WorldChunk(x, z));
+        }, 1, 2);
+        try {
+            var failed = service.request("player-a", 17, -4);
+            ExecutionException failure = assertThrows(ExecutionException.class,
+                    () -> failed.get(5, TimeUnit.SECONDS));
+            assertInstanceOf(AssertionError.class, failure.getCause());
+
+            long cleanupDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(1);
+            while (service.inFlightLoads() != 0 && System.nanoTime() < cleanupDeadline) {
+                Thread.sleep(1);
+            }
+            assertEquals(0, service.inFlightLoads());
+            assertEquals(0, service.queuedLoads());
+
+            WorldChunk restored = service.request("player-a", 17, -4)
+                    .get(5, TimeUnit.SECONDS).orElseThrow();
+            assertEquals(17, restored.chunkX());
+            assertEquals(-4, restored.chunkZ());
+            assertEquals(2, attempts.get());
+        } finally {
+            service.close();
+        }
+    }
+
+    @Test
     void forcedShutdownCompletesRequestsEvenWhenLoaderIgnoresInterruption() throws Exception {
         CountDownLatch started = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);

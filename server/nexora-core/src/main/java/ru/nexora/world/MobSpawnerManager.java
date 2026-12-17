@@ -120,7 +120,7 @@ public final class MobSpawnerManager {
         }
     }
 
-    public TickResult tick(World world, long currentTick, List<PlayerPosition> players,
+    public TickResult tick(World world, long currentTick, List<? extends PlayerPositionView> players,
                            Predicate<SpawnRequest> spawnHandler) {
         Objects.requireNonNull(world, "world");
         Objects.requireNonNull(players, "players");
@@ -160,7 +160,7 @@ public final class MobSpawnerManager {
         // every player for each of the up to 128 spawners in this batch.
         boolean indexingCheaper = (long) players.size() * snapshot.size()
                 > players.size() + (long) snapshot.size() * 9L;
-        Map<Long, List<PlayerPosition>> playersByChunk = indexingCheaper
+        Map<Long, List<PlayerPositionView>> playersByChunk = indexingCheaper
                 ? indexPlayersByChunk(players) : null;
         Map<Long, List<WorldLivingEntity>> livingByChunk = null;
         List<SpawnRequest> spawnedThisTick = new ArrayList<>();
@@ -272,9 +272,9 @@ public final class MobSpawnerManager {
                 current.withNextSpawnTick(safeNextTick(currentTick, current.delayTicks())));
     }
 
-    private static Map<Long, List<PlayerPosition>> indexPlayersByChunk(List<PlayerPosition> players) {
-        Map<Long, List<PlayerPosition>> indexed = new HashMap<>();
-        for (PlayerPosition player : players) {
+    private static Map<Long, List<PlayerPositionView>> indexPlayersByChunk(List<? extends PlayerPositionView> players) {
+        Map<Long, List<PlayerPositionView>> indexed = new HashMap<>();
+        for (PlayerPositionView player : players) {
             int chunkX = (int) Math.floor(player.x() / 16.0);
             int chunkZ = (int) Math.floor(player.z() / 16.0);
             indexed.computeIfAbsent(chunkKey(chunkX, chunkZ), ignored -> new ArrayList<>()).add(player);
@@ -282,8 +282,8 @@ public final class MobSpawnerManager {
         return indexed;
     }
 
-    private static boolean isPlayerNearby(MobSpawnerState state, List<PlayerPosition> players,
-                                          Map<Long, List<PlayerPosition>> playersByChunk) {
+    private static boolean isPlayerNearby(MobSpawnerState state, List<? extends PlayerPositionView> players,
+                                          Map<Long, List<PlayerPositionView>> playersByChunk) {
         double centerX = state.x() + 0.5;
         double centerY = state.y() + 0.5;
         double centerZ = state.z() + 0.5;
@@ -298,7 +298,7 @@ public final class MobSpawnerManager {
         int centerChunkZ = Math.floorDiv(state.z(), 16);
         for (int offsetX = -1; offsetX <= 1; offsetX++) {
             for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
-                List<PlayerPosition> nearby = playersByChunk.get(
+                List<PlayerPositionView> nearby = playersByChunk.get(
                         chunkKey(centerChunkX + offsetX, centerChunkZ + offsetZ));
                 if (nearby == null) continue;
                 for (PlayerPosition player : nearby) {
@@ -309,7 +309,7 @@ public final class MobSpawnerManager {
         return false;
     }
 
-    private static boolean withinActivationRadius(PlayerPosition player, double centerX,
+    private static boolean withinActivationRadius(PlayerPositionView player, double centerX,
                                                    double centerY, double centerZ,
                                                    double radiusSquared) {
         double dx = player.x() - centerX;
@@ -416,7 +416,7 @@ public final class MobSpawnerManager {
 
     private record Position(int x, int y, int z) { }
 
-    public record PlayerPosition(double x, double y, double z) {
+    public record PlayerPosition(double x, double y, double z) implements PlayerPositionView {
         public PlayerPosition {
             if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
                 throw new IllegalArgumentException("Player position must be finite");

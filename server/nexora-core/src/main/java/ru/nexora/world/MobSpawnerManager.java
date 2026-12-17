@@ -289,7 +289,7 @@ public final class MobSpawnerManager {
         double centerZ = state.z() + 0.5;
         double radiusSquared = ACTIVATION_RADIUS * ACTIVATION_RADIUS;
         if (playersByChunk == null) {
-            for (PlayerPosition player : players) {
+            for (PlayerPositionView player : players) {
                 if (withinActivationRadius(player, centerX, centerY, centerZ, radiusSquared)) return true;
             }
             return false;
@@ -301,7 +301,7 @@ public final class MobSpawnerManager {
                 List<PlayerPositionView> nearby = playersByChunk.get(
                         chunkKey(centerChunkX + offsetX, centerChunkZ + offsetZ));
                 if (nearby == null) continue;
-                for (PlayerPosition player : nearby) {
+                for (PlayerPositionView player : nearby) {
                     if (withinActivationRadius(player, centerX, centerY, centerZ, radiusSquared)) return true;
                 }
             }

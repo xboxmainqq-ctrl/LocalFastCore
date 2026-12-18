@@ -351,6 +351,24 @@ class FurnaceServiceTest {
     }
 
     @Test
+    void specializedFurnacesRejectGeneralRecipesWithoutConsumingFuel() {
+        FurnaceService service = new FurnaceService();
+        for (FurnaceService.Kind kind : new FurnaceService.Kind[] {
+                FurnaceService.Kind.BLAST_FURNACE, FurnaceService.Kind.SMOKER
+        }) {
+            ContainerInventory inventory = new ContainerInventory(3);
+            inventory.setSlot(0, new ItemStack("minecraft:sand", 1, 64));
+            inventory.setSlot(1, new ItemStack("minecraft:coal", 1, 64));
+            FurnaceService.TickResult result = service.tick(kind.ordinal() + 900, 64, 0,
+                    inventory, kind, 200);
+            assertEquals(0, result.burnTicksRemaining(), kind.name());
+            assertTrue(inventory.getSlot(0).isPresent(), kind.name());
+            assertTrue(inventory.getSlot(1).isPresent(), kind.name());
+            assertTrue(inventory.getSlot(2).isEmpty(), kind.name());
+        }
+    }
+
+    @Test
     void charcoalIsAValidFuelWithCoalEquivalentBurnDuration() {
         FurnaceService service = new FurnaceService();
         ContainerInventory furnace = new ContainerInventory(3);

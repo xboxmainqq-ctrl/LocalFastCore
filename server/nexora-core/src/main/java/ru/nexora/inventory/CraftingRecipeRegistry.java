@@ -131,6 +131,7 @@ public final class CraftingRecipeRegistry {
         addResourceAndCopperRecipes(recipes);
         addColorDecorationRecipes(recipes);
         addAdvancedUtilityRecipes(recipes);
+        addFoodAndGoldenRecipes(recipes);
     }
 
 
@@ -619,6 +620,38 @@ public final class CraftingRecipeRegistry {
 
     /** Color variants use only concrete item identifiers present in Bedrock 1.26.60. */
     /** Additional portable utility, fireworks, and turtle progression recipes. */
+    /** Food, farming products and golden consumables for the survival progression. */
+    private static void addFoodAndGoldenRecipes(List<CraftingRecipe> recipes) {
+        recipes.add(new CraftingRecipe("minecraft:sugar_from_sugar_cane",
+                Map.of("minecraft:sugar_cane", 1), new ItemStack("minecraft:sugar", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:cookie",
+                Map.of("minecraft:wheat", 2, "minecraft:cocoa_beans", 1),
+                new ItemStack("minecraft:cookie", 8, 64)));
+        recipes.add(new CraftingRecipe("minecraft:pumpkin_pie",
+                Map.of("minecraft:pumpkin", 1, "minecraft:sugar", 1, "minecraft:egg", 1),
+                new ItemStack("minecraft:pumpkin_pie", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:mushroom_stew",
+                Map.of("minecraft:brown_mushroom", 1, "minecraft:red_mushroom", 1, "minecraft:bowl", 1),
+                new ItemStack("minecraft:mushroom_stew", 1, 1)));
+        recipes.add(new CraftingRecipe("minecraft:beetroot_soup",
+                Map.of("minecraft:beetroot", 6, "minecraft:bowl", 1),
+                new ItemStack("minecraft:beetroot_soup", 1, 1)));
+        recipes.add(new CraftingRecipe("minecraft:rabbit_stew",
+                Map.of("minecraft:cooked_rabbit", 1, "minecraft:carrot", 1,
+                        "minecraft:baked_potato", 1, "minecraft:brown_mushroom", 1,
+                        "minecraft:bowl", 1),
+                new ItemStack("minecraft:rabbit_stew", 1, 1)));
+        recipes.add(new CraftingRecipe("minecraft:golden_apple",
+                Map.of("minecraft:apple", 1, "minecraft:gold_ingot", 8),
+                new ItemStack("minecraft:golden_apple", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:golden_carrot",
+                Map.of("minecraft:carrot", 1, "minecraft:gold_nugget", 8),
+                new ItemStack("minecraft:golden_carrot", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:glistering_melon_slice",
+                Map.of("minecraft:melon_slice", 1, "minecraft:gold_nugget", 8),
+                new ItemStack("minecraft:glistering_melon_slice", 1, 64)));
+    }
+
     private static void addAdvancedUtilityRecipes(List<CraftingRecipe> recipes) {
         recipes.add(new CraftingRecipe("minecraft:writable_book",
                 Map.of("minecraft:book", 1, "minecraft:feather", 1, "minecraft:ink_sac", 1),

@@ -129,6 +129,7 @@ public final class CraftingRecipeRegistry {
         addWoodUtilityRecipes(recipes);
         addProgressionRecipes(recipes);
         addResourceAndCopperRecipes(recipes);
+        addColorDecorationRecipes(recipes);
     }
 
 
@@ -563,6 +564,33 @@ public final class CraftingRecipeRegistry {
             String result = "minecraft:" + wood + "_chest_boat";
             recipes.add(new CraftingRecipe("minecraft:" + wood + "_chest_boat",
                     Map.of(boat, 1, "minecraft:chest", 1), new ItemStack(result, 1, 1)));
+        }
+    }
+
+
+    /** Color variants use only concrete item identifiers present in Bedrock 1.26.60. */
+    private static void addColorDecorationRecipes(List<CraftingRecipe> recipes) {
+        String[] colors = {"white", "orange", "magenta", "light_blue", "yellow", "lime",
+                "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown",
+                "green", "red", "black"};
+        for (String color : colors) {
+            String dye = "minecraft:" + color + "_dye";
+            String wool = "minecraft:" + color + "_wool";
+            String glass = "minecraft:" + color + "_stained_glass";
+            String pane = "minecraft:" + color + "_stained_glass_pane";
+            String terracotta = "minecraft:" + color + "_terracotta";
+            if (!color.equals("white")) {
+                recipes.add(new CraftingRecipe("minecraft:" + color + "_wool_from_dye",
+                        Map.of("minecraft:white_wool", 1, dye, 1), new ItemStack(wool, 1, 64)));
+                recipes.add(CraftingRecipe.shaped("minecraft:" + color + "_carpet_from_wool",
+                        List.of("WW"), Map.of('W', wool), new ItemStack("minecraft:" + color + "_carpet", 3, 64)));
+            }
+            recipes.add(new CraftingRecipe("minecraft:" + color + "_stained_glass",
+                    Map.of("minecraft:glass", 8, dye, 1), new ItemStack(glass, 8, 64)));
+            recipes.add(new CraftingRecipe("minecraft:" + color + "_stained_glass_pane",
+                    Map.of(glass, 6), new ItemStack(pane, 16, 64)));
+            recipes.add(new CraftingRecipe("minecraft:" + color + "_terracotta",
+                    Map.of("minecraft:terracotta", 8, dye, 1), new ItemStack(terracotta, 8, 64)));
         }
     }
 

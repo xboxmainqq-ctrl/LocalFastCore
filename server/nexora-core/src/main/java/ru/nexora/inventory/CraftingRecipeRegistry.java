@@ -114,6 +114,16 @@ public final class CraftingRecipeRegistry {
                 Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:chest", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:torch", List.of("C", "S"),
                 Map.of('C', "minecraft:coal", 'S', "minecraft:stick"), new ItemStack("minecraft:torch", 4, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:oak_boat", List.of("P P", "PPP"),
+                Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:oak_boat", 1, 1)));
+        recipes.add(CraftingRecipe.shaped("minecraft:oak_door", List.of("PP", "PP", "PP"),
+                Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:oak_door", 3, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:oak_trapdoor", List.of("PPP", "PPP"),
+                Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:oak_trapdoor", 2, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:ladder", List.of("S S", "SSS", "S S"),
+                Map.of('S', "minecraft:stick"), new ItemStack("minecraft:ladder", 3, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:bow", List.of(" TS", "T S", " TS"),
+                Map.of('T', "minecraft:stick", 'S', "minecraft:string"), new ItemStack("minecraft:bow", 1, 1)));
     }
 
     private static void addTool(List<CraftingRecipe> recipes, String name, List<String> pattern, String material) {

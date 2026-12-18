@@ -113,7 +113,7 @@ class BedrockCraftingDataCodecTest {
         assertEquals(output.runtimeItemId(), in.varInt());
         assertEquals(recipe.result().count(), in.int16());
         assertEquals(output.auxValue(), in.varUIntLong());
-        assertEquals(output.blockRuntimeId(), in.varInt());
+        assertEquals((int) output.blockRuntimeId(), in.varInt());
         assertEquals(0, in.byteArray().length);
         assertEquals(recipe.uuid(), in.uuidLittleEndian());
         assertEquals("crafting_table", in.string());

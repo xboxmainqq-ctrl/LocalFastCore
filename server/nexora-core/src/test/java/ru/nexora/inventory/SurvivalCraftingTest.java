@@ -56,10 +56,12 @@ class SurvivalCraftingTest {
 
         CraftingRecipe door = recipes.find("minecraft:oak_door");
         assertEquals(java.util.List.of("PP", "PP", "PP"), door.pattern());
+        assertEquals("minecraft:wooden_door", door.result().itemId());
         assertEquals(3, door.result().count());
 
         CraftingRecipe trapdoor = recipes.find("minecraft:oak_trapdoor");
         assertEquals(java.util.List.of("PPP", "PPP"), trapdoor.pattern());
+        assertEquals("minecraft:trapdoor", trapdoor.result().itemId());
         assertEquals(2, trapdoor.result().count());
 
         CraftingRecipe ladder = recipes.find("minecraft:ladder");

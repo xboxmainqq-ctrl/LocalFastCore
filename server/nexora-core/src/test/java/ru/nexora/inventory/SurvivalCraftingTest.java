@@ -373,7 +373,7 @@ class SurvivalCraftingTest {
             assertEquals(16, recipes.find("minecraft:" + color + "_stained_glass_pane").result().count());
             assertEquals(Map.of(glass, 6),
                     recipes.find("minecraft:" + color + "_stained_glass_pane").ingredients());
-            assertEquals(Map.of("minecraft:terracotta", 8, dye, 1),
+            assertEquals(Map.of("minecraft:hardened_clay", 8, dye, 1),
                     recipes.find("minecraft:" + color + "_terracotta").ingredients());
             if (!color.equals("white")) {
                 assertEquals(Map.of("minecraft:white_wool", 1, dye, 1),

@@ -128,6 +128,7 @@ public final class CraftingRecipeRegistry {
         addWoodDecorationRecipes(recipes);
         addWoodUtilityRecipes(recipes);
         addProgressionRecipes(recipes);
+        addResourceAndCopperRecipes(recipes);
     }
 
 
@@ -456,6 +457,120 @@ public final class CraftingRecipeRegistry {
                 Map.of('G', "minecraft:glass", 'N', "minecraft:nether_star",
                         'O', "minecraft:obsidian"),
                 new ItemStack("minecraft:beacon", 1, 64)));
+    }
+
+
+    /** Resource compression, alchemy ingredients, copper utility and late-game blocks. */
+    private static void addResourceAndCopperRecipes(List<CraftingRecipe> recipes) {
+        recipes.add(new CraftingRecipe("minecraft:white_wool_from_string",
+                Map.of("minecraft:string", 4), new ItemStack("minecraft:white_wool", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:carpet_from_wool",
+                Map.of("minecraft:white_wool", 2), new ItemStack("minecraft:carpet", 3, 64)));
+        recipes.add(new CraftingRecipe("minecraft:honeycomb_block",
+                Map.of("minecraft:honeycomb", 4), new ItemStack("minecraft:honeycomb_block", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:blaze_powder",
+                Map.of("minecraft:blaze_rod", 1), new ItemStack("minecraft:blaze_powder", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:magma_cream",
+                Map.of("minecraft:blaze_powder", 1, "minecraft:slime_ball", 1),
+                new ItemStack("minecraft:magma_cream", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:fermented_spider_eye",
+                Map.of("minecraft:spider_eye", 1, "minecraft:brown_mushroom", 1, "minecraft:sugar", 1),
+                new ItemStack("minecraft:fermented_spider_eye", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:ender_eye",
+                Map.of("minecraft:blaze_powder", 1, "minecraft:ender_pearl", 1),
+                new ItemStack("minecraft:ender_eye", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:glowstone",
+                Map.of("minecraft:glowstone_dust", 4), new ItemStack("minecraft:glowstone", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:fire_charge",
+                List.of(" G ", "C B", " G "),
+                Map.of('G', "minecraft:gunpowder", 'C', "minecraft:coal", 'B', "minecraft:blaze_powder"),
+                new ItemStack("minecraft:fire_charge", 3, 64)));
+
+        // Compact resource blocks.
+        addCompressionRecipe(recipes, "redstone_block", "redstone", 9);
+        addCompressionRecipe(recipes, "coal_block", "coal", 9);
+        addCompressionRecipe(recipes, "iron_block", "iron_ingot", 9);
+        addCompressionRecipe(recipes, "gold_block", "gold_ingot", 9);
+        addCompressionRecipe(recipes, "diamond_block", "diamond", 9);
+        addCompressionRecipe(recipes, "emerald_block", "emerald", 9);
+        addCompressionRecipe(recipes, "lapis_block", "lapis_lazuli", 9);
+        addCompressionRecipe(recipes, "netherite_block", "netherite_ingot", 9);
+        addCompressionRecipe(recipes, "bone_block", "bone_meal", 9);
+        addCompressionRecipe(recipes, "hay_block", "wheat", 9);
+        addCompressionRecipe(recipes, "dried_kelp_block", "dried_kelp", 9);
+        addCompressionRecipe(recipes, "copper_block", "copper_ingot", 9);
+        addCompressionRecipe(recipes, "raw_iron_block", "raw_iron", 9);
+        addCompressionRecipe(recipes, "raw_gold_block", "raw_gold", 9);
+        addCompressionRecipe(recipes, "raw_copper_block", "raw_copper", 9);
+
+        recipes.add(CraftingRecipe.shaped("minecraft:iron_door",
+                List.of("II", "II", "II"), Map.of('I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:iron_door", 3, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:iron_trapdoor",
+                List.of("II", "II"), Map.of('I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:iron_trapdoor", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:tripwire_hook",
+                List.of("I", "S", "P"),
+                Map.of('I', "minecraft:iron_ingot", 'S', "minecraft:stick", 'P', "minecraft:oak_planks"),
+                new ItemStack("minecraft:tripwire_hook", 2, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:lightning_rod",
+                List.of("C", "C", "C"), Map.of('C', "minecraft:copper_ingot"),
+                new ItemStack("minecraft:lightning_rod", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:heavy_weighted_pressure_plate",
+                List.of("II"), Map.of('I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:heavy_weighted_pressure_plate", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:light_weighted_pressure_plate",
+                List.of("GG"), Map.of('G', "minecraft:gold_ingot"),
+                new ItemStack("minecraft:light_weighted_pressure_plate", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:crafter",
+                List.of("III", "RCR", "IDI"),
+                Map.of('I', "minecraft:iron_ingot", 'R', "minecraft:redstone",
+                        'C', "minecraft:crafting_table", 'D', "minecraft:dropper"),
+                new ItemStack("minecraft:crafter", 1, 64)));
+
+        recipes.add(new CraftingRecipe("minecraft:quartz_block",
+                Map.of("minecraft:quartz", 4), new ItemStack("minecraft:quartz_block", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:prismarine",
+                Map.of("minecraft:prismarine_shard", 4), new ItemStack("minecraft:prismarine", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:prismarine_bricks",
+                Map.of("minecraft:prismarine_shard", 4), new ItemStack("minecraft:prismarine_bricks", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:sea_lantern",
+                List.of("PCP", "CCC", "PCP"),
+                Map.of('P', "minecraft:prismarine_shard", 'C', "minecraft:prismarine_crystals"),
+                new ItemStack("minecraft:sea_lantern", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:tinted_glass",
+                List.of(" A ", "AGA", " A "),
+                Map.of('A', "minecraft:amethyst_shard", 'G', "minecraft:glass"),
+                new ItemStack("minecraft:tinted_glass", 2, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:respawn_anchor",
+                List.of("GGG", "CCC", "GGG"),
+                Map.of('G', "minecraft:glowstone", 'C', "minecraft:crying_obsidian"),
+                new ItemStack("minecraft:respawn_anchor", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:conduit",
+                List.of("SSS", "SHE", "SSS"),
+                Map.of('S', "minecraft:nautilus_shell", 'H', "minecraft:heart_of_the_sea",
+                        'E', "minecraft:nautilus_shell"),
+                new ItemStack("minecraft:conduit", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:lodestone",
+                List.of("CCC", "CNC", "CCC"),
+                Map.of('C', "minecraft:chiseled_stone_bricks", 'N', "minecraft:netherite_ingot"),
+                new ItemStack("minecraft:lodestone", 1, 64)));
+
+        String[] chestBoats = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+                "mangrove", "cherry", "pale_oak"};
+        for (String wood : chestBoats) {
+            String boat = "minecraft:" + wood + "_boat";
+            String result = wood.equals("oak") ? "minecraft:chest_boat" : "minecraft:" + wood + "_chest_boat";
+            recipes.add(new CraftingRecipe("minecraft:" + wood + "_chest_boat",
+                    Map.of(boat, 1, "minecraft:chest", 1), new ItemStack(result, 1, 1)));
+        }
+    }
+
+    private static void addCompressionRecipe(
+            List<CraftingRecipe> recipes, String output, String input, int count
+    ) {
+        recipes.add(new CraftingRecipe("minecraft:" + output,
+                Map.of("minecraft:" + input, count), new ItemStack("minecraft:" + output, 1, 64)));
     }
 
     private static void addWoodenToolAlternatives(List<CraftingRecipe> recipes, String wood, String planks) {

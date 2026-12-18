@@ -142,8 +142,8 @@ public final class CraftingRecipeRegistry {
             if (!wood.equals("oak")) {
                 recipes.add(new CraftingRecipe("minecraft:" + wood + "_planks_from_log",
                         Map.of("minecraft:" + (wood.equals("crimson") || wood.equals("warped")
-                                ? wood + "_stem" : wood + "_log"), 1),
-                        new ItemStack(planks, 4, 64)));
+                                ? wood + "_stem" : wood.equals("bamboo") ? "bamboo_block" : wood + "_log"), 1),
+                        new ItemStack(planks, wood.equals("bamboo") ? 2 : 4, 64)));
                 recipes.add(CraftingRecipe.shaped("minecraft:sticks_from_" + wood + "_planks",
                         List.of("P", "P"), Map.of('P', planks), new ItemStack("minecraft:stick", 4, 64)));
                 recipes.add(CraftingRecipe.shaped("minecraft:crafting_table_from_" + wood + "_planks",

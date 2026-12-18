@@ -159,6 +159,34 @@ class SurvivalCraftingTest {
     }
 
     @Test
+    void everyWoodFamilyCanCraftUtilityWorkstationsAndStorage() {
+        String[] families = {
+                "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+                "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"
+        };
+        for (String wood : families) {
+            String suffix = "_from_" + wood + "_planks";
+            CraftingRecipe barrel = recipes.find("minecraft:barrel" + suffix);
+            assertNotNull(barrel);
+            assertEquals(Map.of("minecraft:" + wood + "_planks", 6,
+                    "minecraft:" + wood + "_slab", 2), barrel.ingredients());
+            assertEquals(7, recipes.find("minecraft:composter" + suffix)
+                    .ingredients().get("minecraft:" + wood + "_slab"));
+            CraftingRecipe cartography = recipes.find("minecraft:cartography_table" + suffix);
+            assertEquals(java.util.List.of("HH", "PP", "PP"), cartography.pattern());
+            assertEquals(Map.of("minecraft:" + wood + "_planks", 4, "minecraft:paper", 2),
+                    cartography.ingredients());
+            CraftingRecipe fletching = recipes.find("minecraft:fletching_table" + suffix);
+            assertEquals(java.util.List.of("FF", "PP", "PP"), fletching.pattern());
+            assertEquals(Map.of("minecraft:" + wood + "_planks", 4, "minecraft:flint", 2),
+                    fletching.ingredients());
+            assertEquals(java.util.List.of("SS", "PP"), recipes.find("minecraft:loom" + suffix).pattern());
+            assertEquals("minecraft:note_block", recipes.find("minecraft:note_block" + suffix).result().itemId());
+            assertEquals("minecraft:jukebox", recipes.find("minecraft:jukebox" + suffix).result().itemId());
+        }
+    }
+
+    @Test
     void alternateWoodToolRecipeUsesWoodenToolOutputNotRecipeIdentifier() {
         CraftingRecipe recipe = recipes.find("minecraft:wooden_pickaxe_from_spruce");
         assertNotNull(recipe);

@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 if not exist server.jar (
   echo NEXORA: server.jar is missing. Upload the packaged server.jar beside this script.
@@ -8,7 +8,7 @@ if not exist server.jar (
 if exist server.jar.sha256 (
   set "EXPECTED_SHA="
   for /f "tokens=1" %%H in (server.jar.sha256) do set "EXPECTED_SHA=%%H"
-  powershell -NoProfile -Command "$actual=(Get-FileHash -Algorithm SHA256 'server.jar').Hash.ToLower(); if ($actual -ne '%EXPECTED_SHA%') { exit 1 }"
+  powershell -NoProfile -Command "$actual=(Get-FileHash -Algorithm SHA256 'server.jar').Hash.ToLower(); if ($actual -ne '!EXPECTED_SHA!') { exit 1 }"
   if errorlevel 1 (
     echo NEXORA: server.jar checksum verification failed.
     exit /b 1

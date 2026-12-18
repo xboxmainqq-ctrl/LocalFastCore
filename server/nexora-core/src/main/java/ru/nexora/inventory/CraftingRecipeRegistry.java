@@ -228,10 +228,10 @@ public final class CraftingRecipeRegistry {
                     List.of("SSS", "S S", "S S"), Map.of('S', slab),
                     new ItemStack("minecraft:composter", 1, 64)));
             recipes.add(CraftingRecipe.shaped("minecraft:cartography_table" + suffix,
-                    List.of("PP", "PP", "HH"), Map.of('P', planks, 'H', "minecraft:paper"),
+                    List.of("HH", "PP", "PP"), Map.of('P', planks, 'H', "minecraft:paper"),
                     new ItemStack("minecraft:cartography_table", 1, 64)));
             recipes.add(CraftingRecipe.shaped("minecraft:fletching_table" + suffix,
-                    List.of("PP", "PP", "FF"), Map.of('P', planks, 'F', "minecraft:flint"),
+                    List.of("FF", "PP", "PP"), Map.of('P', planks, 'F', "minecraft:flint"),
                     new ItemStack("minecraft:fletching_table", 1, 64)));
             recipes.add(CraftingRecipe.shaped("minecraft:loom" + suffix,
                     List.of("SS", "PP"), Map.of('S', "minecraft:string", 'P', planks),

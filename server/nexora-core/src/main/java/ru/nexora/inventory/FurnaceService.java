@@ -208,6 +208,12 @@ public final class FurnaceService {
         addRecipe(recipes, "minecraft:clay_ball", "minecraft:brick", RecipeGroup.ALL, 300);
         addRecipe(recipes, "minecraft:oak_log", "minecraft:charcoal", RecipeGroup.ALL, 100);
         addRecipe(recipes, "minecraft:cactus", "minecraft:green_dye", RecipeGroup.ALL, 200);
+        addRecipe(recipes, "minecraft:red_sand", "minecraft:glass", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:wet_sponge", "minecraft:sponge", RecipeGroup.ALL, 150);
+        addRecipe(recipes, "minecraft:netherrack", "minecraft:nether_brick", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:ancient_debris", "minecraft:netherite_scrap", RecipeGroup.ALL, 2000);
+        addRecipe(recipes, "minecraft:clay", "minecraft:hardened_clay", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:sea_pickle", "minecraft:lime_dye", RecipeGroup.ALL, 100);
         return Map.copyOf(recipes);
     }
 

@@ -271,6 +271,31 @@ class FurnaceServiceTest {
     }
 
     @Test
+    void furnaceSmeltsNetherMaterialsAndAdditionalVanillaInputs() {
+        FurnaceService service = new FurnaceService();
+        String[] inputs = {
+                "minecraft:red_sand", "minecraft:wet_sponge", "minecraft:netherrack",
+                "minecraft:ancient_debris", "minecraft:clay", "minecraft:sea_pickle"
+        };
+        String[] outputs = {
+                "minecraft:glass", "minecraft:sponge", "minecraft:nether_brick",
+                "minecraft:netherite_scrap", "minecraft:hardened_clay", "minecraft:lime_dye"
+        };
+        int[] experienceMilli = {100, 150, 100, 2000, 100, 100};
+
+        for (int i = 0; i < inputs.length; i++) {
+            ContainerInventory furnace = new ContainerInventory(3);
+            furnace.setSlot(FurnaceService.INPUT_SLOT, new ItemStack(inputs[i], 1, 64));
+            furnace.setSlot(FurnaceService.FUEL_SLOT, new ItemStack("minecraft:blaze_rod", 1, 64));
+            service.tick(i + 300, 64, 0, furnace, FurnaceService.Kind.FURNACE, 200);
+            assertEquals(new ItemStack(outputs[i], 1, 64),
+                    furnace.getSlot(FurnaceService.OUTPUT_SLOT).orElseThrow(), inputs[i]);
+            assertEquals(experienceMilli[i],
+                    service.snapshotState(i + 300, 64, 0).pendingExperienceMilli(), inputs[i]);
+        }
+    }
+
+    @Test
     void charcoalIsAValidFuelWithCoalEquivalentBurnDuration() {
         FurnaceService service = new FurnaceService();
         ContainerInventory furnace = new ContainerInventory(3);

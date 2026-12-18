@@ -133,6 +133,7 @@ public final class CraftingRecipeRegistry {
         addAdvancedUtilityRecipes(recipes);
         addFoodAndGoldenRecipes(recipes);
         addFarmingAndStorageRecipes(recipes);
+        addStoneAndEndBuildingRecipes(recipes);
     }
 
 
@@ -622,6 +623,57 @@ public final class CraftingRecipeRegistry {
     /** Color variants use only concrete item identifiers present in Bedrock 1.26.60. */
     /** Additional portable utility, fireworks, and turtle progression recipes. */
     /** Food, farming products and golden consumables for the survival progression. */
+    /** Stone, mineral and End building recipes available in the Bedrock survival palette. */
+    private static void addStoneAndEndBuildingRecipes(List<CraftingRecipe> recipes) {
+        recipes.add(new CraftingRecipe("minecraft:stone_bricks",
+                Map.of("minecraft:stone", 4), new ItemStack("minecraft:stone_bricks", 4, 64)));
+        recipes.add(new CraftingRecipe("minecraft:mossy_stone_bricks",
+                Map.of("minecraft:stone_bricks", 1, "minecraft:vine", 1),
+                new ItemStack("minecraft:mossy_stone_bricks", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:chiseled_stone_bricks",
+                List.of("S", "S"), Map.of('S', "minecraft:stone_brick_slab"),
+                new ItemStack("minecraft:chiseled_stone_bricks", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:stone_brick_stairs",
+                List.of("B  ", "BB ", "BBB"), Map.of('B', "minecraft:stone_bricks"),
+                new ItemStack("minecraft:stone_brick_stairs", 4, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:stone_brick_slab",
+                List.of("BBB"), Map.of('B', "minecraft:stone_bricks"),
+                new ItemStack("minecraft:stone_brick_slab", 6, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:stone_brick_wall",
+                List.of("BBB", "BBB"), Map.of('B', "minecraft:stone_bricks"),
+                new ItemStack("minecraft:stone_brick_wall", 6, 64)));
+
+        recipes.add(new CraftingRecipe("minecraft:granite",
+                Map.of("minecraft:diorite", 1, "minecraft:quartz", 1),
+                new ItemStack("minecraft:granite", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:polished_granite",
+                Map.of("minecraft:granite", 4), new ItemStack("minecraft:polished_granite", 4, 64)));
+        recipes.add(new CraftingRecipe("minecraft:diorite",
+                Map.of("minecraft:cobblestone", 2, "minecraft:quartz", 2),
+                new ItemStack("minecraft:diorite", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:polished_diorite",
+                Map.of("minecraft:diorite", 4), new ItemStack("minecraft:polished_diorite", 4, 64)));
+        recipes.add(new CraftingRecipe("minecraft:andesite",
+                Map.of("minecraft:diorite", 1, "minecraft:cobblestone", 1),
+                new ItemStack("minecraft:andesite", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:polished_andesite",
+                Map.of("minecraft:andesite", 4), new ItemStack("minecraft:polished_andesite", 4, 64)));
+
+        recipes.add(new CraftingRecipe("minecraft:quartz_pillar",
+                Map.of("minecraft:quartz_block", 2), new ItemStack("minecraft:quartz_pillar", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:purpur_block",
+                Map.of("minecraft:popped_chorus_fruit", 4), new ItemStack("minecraft:purpur_block", 4, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:purpur_stairs",
+                List.of("P  ", "PP ", "PPP"), Map.of('P', "minecraft:purpur_block"),
+                new ItemStack("minecraft:purpur_stairs", 4, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:purpur_slab",
+                List.of("PPP"), Map.of('P', "minecraft:purpur_block"),
+                new ItemStack("minecraft:purpur_slab", 6, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:purpur_pillar",
+                List.of("S", "S"), Map.of('S', "minecraft:purpur_slab"),
+                new ItemStack("minecraft:purpur_pillar", 1, 64)));
+    }
+
     /** Reversible resource and farming recipes for common survival materials. */
     private static void addFarmingAndStorageRecipes(List<CraftingRecipe> recipes) {
         recipes.add(new CraftingRecipe("minecraft:pumpkin_seeds",

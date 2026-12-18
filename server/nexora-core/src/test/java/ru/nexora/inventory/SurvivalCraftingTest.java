@@ -48,6 +48,31 @@ class SurvivalCraftingTest {
     }
 
     @Test
+    void commonBuildingAndUtilityRecipesHaveVanillaLayoutsAndOutputs() {
+        CraftingRecipe boat = recipes.find("minecraft:oak_boat");
+        assertEquals(java.util.List.of("P P", "PPP"), boat.pattern());
+        assertEquals(5, boat.ingredients().get("minecraft:oak_planks"));
+        assertEquals(1, boat.result().count());
+
+        CraftingRecipe door = recipes.find("minecraft:oak_door");
+        assertEquals(java.util.List.of("PP", "PP", "PP"), door.pattern());
+        assertEquals(3, door.result().count());
+
+        CraftingRecipe trapdoor = recipes.find("minecraft:oak_trapdoor");
+        assertEquals(java.util.List.of("PPP", "PPP"), trapdoor.pattern());
+        assertEquals(2, trapdoor.result().count());
+
+        CraftingRecipe ladder = recipes.find("minecraft:ladder");
+        assertEquals(7, ladder.ingredients().get("minecraft:stick"));
+        assertEquals(3, ladder.result().count());
+
+        CraftingRecipe bow = recipes.find("minecraft:bow");
+        assertEquals(3, bow.ingredients().get("minecraft:stick"));
+        assertEquals(3, bow.ingredients().get("minecraft:string"));
+        assertEquals(1, bow.result().maxStackSize());
+    }
+
+    @Test
     void utilityRecipesHaveExpectedCounts() {
         assertEquals(Map.of("minecraft:cobblestone", 8), recipes.find("minecraft:furnace").ingredients());
         assertEquals(Map.of("minecraft:oak_planks", 8), recipes.find("minecraft:chest").ingredients());

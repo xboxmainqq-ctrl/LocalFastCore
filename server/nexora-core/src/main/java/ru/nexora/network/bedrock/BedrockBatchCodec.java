@@ -10,6 +10,9 @@ import java.util.Objects;
 import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Bedrock game-packet batch codec used above NetherNet data channels.
@@ -267,11 +270,20 @@ public final class BedrockBatchCodec {
 
     private static String readString(byte[] input, int[] offset) {
         long length = readUnsignedVarInt(input, offset, input.length);
-        if (length > 1_048_576 || offset[0] > input.length - (int) length) {
+        if (length > BedrockEncodingLimits.SERVER.maxStringBytes()
+                || offset[0] > input.length - (int) length) {
             throw new IllegalArgumentException("Invalid Bedrock string length");
         }
-        String value = new String(input, offset[0], (int) length,
-                java.nio.charset.StandardCharsets.UTF_8);
+        String value;
+        try {
+            value = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(input, offset[0], (int) length))
+                    .toString();
+        } catch (CharacterCodingException exception) {
+            throw new IllegalArgumentException("Bedrock string is not valid UTF-8", exception);
+        }
         offset[0] += (int) length;
         return value;
     }

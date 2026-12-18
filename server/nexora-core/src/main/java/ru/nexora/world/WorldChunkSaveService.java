@@ -24,7 +24,6 @@ public final class WorldChunkSaveService implements AutoCloseable {
     private static final int DEFAULT_WORKERS = 2;
     private static final int DEFAULT_QUEUE_CAPACITY = 128;
 
-    private final WorldStorage storage;
     private final SnapshotWriter snapshotWriter;
     private final ThreadPoolExecutor executor;
     private final ConcurrentMap<Long, SaveState> inFlight = new ConcurrentHashMap<>();
@@ -43,7 +42,7 @@ public final class WorldChunkSaveService implements AutoCloseable {
         if (workers < 1 || queueCapacity < 1) {
             throw new IllegalArgumentException("Chunk save workers and queue capacity must be positive");
         }
-        this.storage = java.util.Objects.requireNonNull(storage, "storage");
+        java.util.Objects.requireNonNull(storage, "storage");
         this.snapshotWriter = java.util.Objects.requireNonNull(snapshotWriter, "snapshotWriter");
         AtomicInteger number = new AtomicInteger();
         ThreadFactory factory = task -> {

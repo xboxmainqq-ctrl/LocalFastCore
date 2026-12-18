@@ -136,6 +136,9 @@ jobs:
           (cd "$bundle" && sha256sum server.jar > server.jar.sha256)
           if [ -f server/nexora-core/target/server.jar.sig ]; then cp server/nexora-core/target/server.jar.sig "$bundle/server.jar.sig"; fi
           cp server/nexora-core/INSTALL.md "$bundle/INSTALL.md"
+          cp server/nexora-core/THIRD_PARTY_NOTICES.md "$bundle/THIRD_PARTY_NOTICES.md"
+          mkdir -p "$bundle/licenses"
+          cp server/nexora-core/licenses/Apache-2.0.txt "$bundle/licenses/Apache-2.0.txt"
           cp server/nexora-core/deploy/start.sh "$bundle/start.sh"
           cp server/nexora-core/deploy/start.bat "$bundle/start.bat"
           chmod +x "$bundle/start.sh"

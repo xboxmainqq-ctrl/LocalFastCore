@@ -285,6 +285,127 @@ public final class CraftingRecipeRegistry {
                 List.of(" B ", "DOD", "OOO"),
                 Map.of('B', "minecraft:book", 'D', "minecraft:diamond", 'O', "minecraft:obsidian"),
                 new ItemStack("minecraft:enchanting_table", 1, 64)));
+
+        // Paper, books, containers and basic exploration equipment.
+        recipes.add(new CraftingRecipe("minecraft:paper",
+                Map.of("minecraft:sugar_cane", 3), new ItemStack("minecraft:paper", 3, 64)));
+        recipes.add(new CraftingRecipe("minecraft:book",
+                Map.of("minecraft:paper", 3, "minecraft:leather", 1), new ItemStack("minecraft:book", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:glass_bottle",
+                List.of("G G", " G "), Map.of('G', "minecraft:glass"),
+                new ItemStack("minecraft:glass_bottle", 3, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:bucket",
+                List.of("I I", " I "), Map.of('I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:bucket", 1, 16)));
+        recipes.add(CraftingRecipe.shaped("minecraft:compass",
+                List.of(" I ", "IRI", " I "),
+                Map.of('I', "minecraft:iron_ingot", 'R', "minecraft:redstone"),
+                new ItemStack("minecraft:compass", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:clock",
+                List.of(" G ", "GRG", " G "),
+                Map.of('G', "minecraft:gold_ingot", 'R', "minecraft:redstone"),
+                new ItemStack("minecraft:clock", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:empty_map",
+                List.of("PPP", "PCP", "PPP"),
+                Map.of('P', "minecraft:paper", 'C', "minecraft:compass"),
+                new ItemStack("minecraft:empty_map", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:fishing_rod",
+                List.of("  S", " ST", "S T"),
+                Map.of('S', "minecraft:stick", 'T', "minecraft:string"),
+                new ItemStack("minecraft:fishing_rod", 1, 1)));
+        recipes.add(CraftingRecipe.shaped("minecraft:shears",
+                List.of(" I", "I "),
+                Map.of('I', "minecraft:iron_ingot"), new ItemStack("minecraft:shears", 1, 1)));
+        recipes.add(CraftingRecipe.shaped("minecraft:flint_and_steel",
+                List.of("F ", " I"),
+                Map.of('F', "minecraft:flint", 'I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:flint_and_steel", 1, 1)));
+        recipes.add(CraftingRecipe.shaped("minecraft:lead",
+                List.of("SS ", "SS ", "  S"),
+                Map.of('S', "minecraft:string"),
+                new ItemStack("minecraft:lead", 2, 64)));
+
+        // Rail transport and redstone components.
+        recipes.add(CraftingRecipe.shaped("minecraft:rail",
+                List.of("I I", "ISI", "I I"),
+                Map.of('I', "minecraft:iron_ingot", 'S', "minecraft:stick"),
+                new ItemStack("minecraft:rail", 16, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:golden_rail",
+                List.of("G G", "GRG", "GSG"),
+                Map.of('G', "minecraft:gold_ingot", 'R', "minecraft:redstone", 'S', "minecraft:stick"),
+                new ItemStack("minecraft:golden_rail", 6, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:detector_rail",
+                List.of("I I", "IPI", "IRI"),
+                Map.of('I', "minecraft:iron_ingot", 'P', "minecraft:stone_pressure_plate",
+                        'R', "minecraft:redstone"),
+                new ItemStack("minecraft:detector_rail", 6, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:hopper",
+                List.of("I I", "ICI", " I "),
+                Map.of('I', "minecraft:iron_ingot", 'C', "minecraft:chest"),
+                new ItemStack("minecraft:hopper", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:piston",
+                List.of("PPP", "CIC", "CRC"),
+                Map.of('P', "minecraft:oak_planks", 'C', "minecraft:cobblestone",
+                        'I', "minecraft:iron_ingot", 'R', "minecraft:redstone"),
+                new ItemStack("minecraft:piston", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:sticky_piston",
+                List.of("S", "P"), Map.of('S', "minecraft:slime_ball", 'P', "minecraft:piston"),
+                new ItemStack("minecraft:sticky_piston", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:lever",
+                List.of("S", "C"), Map.of('S', "minecraft:stick", 'C', "minecraft:cobblestone"),
+                new ItemStack("minecraft:lever", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:redstone_torch",
+                List.of("R", "S"), Map.of('R', "minecraft:redstone", 'S', "minecraft:stick"),
+                new ItemStack("minecraft:redstone_torch", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:repeater",
+                List.of("   ", "TRT", "SSS"),
+                Map.of('T', "minecraft:redstone_torch", 'R', "minecraft:redstone", 'S', "minecraft:stone"),
+                new ItemStack("minecraft:repeater", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:comparator",
+                List.of(" T ", "TQT", "SSS"),
+                Map.of('T', "minecraft:redstone_torch", 'Q', "minecraft:quartz", 'S', "minecraft:stone"),
+                new ItemStack("minecraft:comparator", 1, 64)));
+
+        // Decoration and redstone utility blocks.
+        recipes.add(CraftingRecipe.shaped("minecraft:painting",
+                List.of("SSS", "SWS", "SSS"),
+                Map.of('S', "minecraft:stick", 'W', "minecraft:white_wool"),
+                new ItemStack("minecraft:painting", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:flower_pot",
+                List.of("B B", " B "),
+                Map.of('B', "minecraft:brick"), new ItemStack("minecraft:flower_pot", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:armor_stand",
+                List.of("SSS", " S ", "SSS"),
+                Map.of('S', "minecraft:stick"),
+                new ItemStack("minecraft:armor_stand", 1, 16)));
+        recipes.add(CraftingRecipe.shaped("minecraft:tnt",
+                List.of("GSG", "SGS", "GSG"),
+                Map.of('G', "minecraft:gunpowder", 'S', "minecraft:sand"),
+                new ItemStack("minecraft:tnt", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:dispenser",
+                List.of("CCC", "CBC", "CRC"),
+                Map.of('C', "minecraft:cobblestone", 'B', "minecraft:bow", 'R', "minecraft:redstone"),
+                new ItemStack("minecraft:dispenser", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:dropper",
+                List.of("CCC", "CRC", "CCC"),
+                Map.of('C', "minecraft:cobblestone", 'R', "minecraft:redstone"),
+                new ItemStack("minecraft:dropper", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:observer",
+                List.of("CCC", "RRQ", "CCC"),
+                Map.of('C', "minecraft:cobblestone", 'R', "minecraft:redstone", 'Q', "minecraft:quartz"),
+                new ItemStack("minecraft:observer", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:daylight_detector",
+                List.of("GGG", "QQQ", "SSS"),
+                Map.of('G', "minecraft:glass", 'Q', "minecraft:quartz", 'S', "minecraft:oak_slab"),
+                new ItemStack("minecraft:daylight_detector", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:target",
+                List.of(" R ", "RHR", " R "),
+                Map.of('R', "minecraft:redstone", 'H', "minecraft:hay_block"),
+                new ItemStack("minecraft:target", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:trapped_chest",
+                List.of("C", "T"),
+                Map.of('C', "minecraft:chest", 'T', "minecraft:tripwire_hook"),
+                new ItemStack("minecraft:trapped_chest", 1, 64)));
     }
 
     private static void addWoodenToolAlternatives(List<CraftingRecipe> recipes, String wood, String planks) {

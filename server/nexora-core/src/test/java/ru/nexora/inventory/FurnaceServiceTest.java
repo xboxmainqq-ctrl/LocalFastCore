@@ -244,4 +244,41 @@ class FurnaceServiceTest {
         assertEquals(0, service.tick(0, 0, 0, furnace, 200).cookProgress());
         assertThrows(IllegalArgumentException.class, () -> service.tick(0, 0, 0, furnace, -1));
     }
+ 
+    @Test
+    void furnaceSmeltsCommonBuildingMaterialsAndProducesVanillaOutputs() {
+        FurnaceService service = new FurnaceService();
+        String[] inputs = {
+                "minecraft:sand", "minecraft:cobblestone", "minecraft:stone",
+                "minecraft:clay_ball", "minecraft:oak_log", "minecraft:cactus"
+        };
+        String[] outputs = {
+                "minecraft:glass", "minecraft:stone", "minecraft:smooth_stone",
+                "minecraft:brick", "minecraft:charcoal", "minecraft:green_dye"
+        };
+        int[] experienceMilli = {100, 100, 100, 300, 100, 200};
+
+        for (int i = 0; i < inputs.length; i++) {
+            ContainerInventory furnace = new ContainerInventory(3);
+            furnace.setSlot(FurnaceService.INPUT_SLOT, new ItemStack(inputs[i], 1, 64));
+            furnace.setSlot(FurnaceService.FUEL_SLOT, new ItemStack("minecraft:blaze_rod", 1, 64));
+            service.tick(i + 100, 64, 0, furnace, FurnaceService.Kind.FURNACE, 200);
+            assertEquals(new ItemStack(outputs[i], 1, 64),
+                    furnace.getSlot(FurnaceService.OUTPUT_SLOT).orElseThrow(), inputs[i]);
+            assertEquals(experienceMilli[i],
+                    service.snapshotState(i + 100, 64, 0).pendingExperienceMilli(), inputs[i]);
+        }
+    }
+
+    @Test
+    void charcoalIsAValidFuelWithCoalEquivalentBurnDuration() {
+        FurnaceService service = new FurnaceService();
+        ContainerInventory furnace = new ContainerInventory(3);
+        furnace.setSlot(FurnaceService.INPUT_SLOT, new ItemStack("minecraft:raw_iron", 1, 64));
+        furnace.setSlot(FurnaceService.FUEL_SLOT, new ItemStack("minecraft:charcoal", 1, 64));
+
+        FurnaceService.TickResult result = service.tick(200, 64, 0, furnace, 1);
+        assertEquals(1599, result.burnTicksRemaining());
+        assertTrue(furnace.getSlot(FurnaceService.FUEL_SLOT).isEmpty());
+    }
 }

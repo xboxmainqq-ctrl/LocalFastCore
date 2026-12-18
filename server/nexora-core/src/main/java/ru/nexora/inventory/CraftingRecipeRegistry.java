@@ -659,6 +659,18 @@ public final class CraftingRecipeRegistry {
         recipes.add(new CraftingRecipe("minecraft:polished_andesite",
                 Map.of("minecraft:andesite", 4), new ItemStack("minecraft:polished_andesite", 4, 64)));
 
+        // Stone-family building variants share the same vanilla stair, slab and wall layouts.
+        addStoneShapeVariants(recipes, "granite");
+        addStoneShapeVariants(recipes, "polished_granite");
+        addStoneShapeVariants(recipes, "diorite");
+        addStoneShapeVariants(recipes, "polished_diorite");
+        addStoneShapeVariants(recipes, "andesite");
+        addStoneShapeVariants(recipes, "polished_andesite");
+        addStoneShapeVariants(recipes, "mossy_stone_brick");
+        recipes.add(CraftingRecipe.shaped("minecraft:mossy_cobblestone_wall",
+                List.of("BBB", "BBB"), Map.of('B', "minecraft:mossy_cobblestone"),
+                new ItemStack("minecraft:mossy_cobblestone_wall", 6, 64)));
+
         recipes.add(new CraftingRecipe("minecraft:quartz_pillar",
                 Map.of("minecraft:quartz_block", 2), new ItemStack("minecraft:quartz_pillar", 2, 64)));
         recipes.add(new CraftingRecipe("minecraft:purpur_block",
@@ -672,6 +684,19 @@ public final class CraftingRecipeRegistry {
         recipes.add(CraftingRecipe.shaped("minecraft:purpur_pillar",
                 List.of("S", "S"), Map.of('S', "minecraft:purpur_slab"),
                 new ItemStack("minecraft:purpur_pillar", 1, 64)));
+    }
+
+    private static void addStoneShapeVariants(List<CraftingRecipe> recipes, String material) {
+        String block = "minecraft:" + material;
+        recipes.add(CraftingRecipe.shaped("minecraft:" + material + "_stairs",
+                List.of("B  ", "BB ", "BBB"), Map.of('B', block),
+                new ItemStack("minecraft:" + material + "_stairs", 4, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:" + material + "_slab",
+                List.of("BBB"), Map.of('B', block),
+                new ItemStack("minecraft:" + material + "_slab", 6, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:" + material + "_wall",
+                List.of("BBB", "BBB"), Map.of('B', block),
+                new ItemStack("minecraft:" + material + "_wall", 6, 64)));
     }
 
     /** Reversible resource and farming recipes for common survival materials. */

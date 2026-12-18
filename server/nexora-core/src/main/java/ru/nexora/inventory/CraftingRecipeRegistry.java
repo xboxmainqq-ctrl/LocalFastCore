@@ -663,7 +663,7 @@ public final class CraftingRecipeRegistry {
         addStoneShapeVariants(recipes, "granite");
         addStoneShapeVariants(recipes, "diorite");
         addStoneShapeVariants(recipes, "andesite");
-        addStoneShapeVariants(recipes, "mossy_stone_brick");
+        addStoneShapeVariants(recipes, "mossy_stone_brick", "mossy_stone_bricks");
         recipes.add(CraftingRecipe.shaped("minecraft:mossy_cobblestone_wall",
                 List.of("BBB", "BBB"), Map.of('B', "minecraft:mossy_cobblestone"),
                 new ItemStack("minecraft:mossy_cobblestone_wall", 6, 64)));
@@ -684,7 +684,13 @@ public final class CraftingRecipeRegistry {
     }
 
     private static void addStoneShapeVariants(List<CraftingRecipe> recipes, String material) {
-        String block = "minecraft:" + material;
+        addStoneShapeVariants(recipes, material, material);
+    }
+
+    private static void addStoneShapeVariants(
+            List<CraftingRecipe> recipes, String material, String ingredientBlock
+    ) {
+        String block = "minecraft:" + ingredientBlock;
         recipes.add(CraftingRecipe.shaped("minecraft:" + material + "_stairs",
                 List.of("B  ", "BB ", "BBB"), Map.of('B', block),
                 new ItemStack("minecraft:" + material + "_stairs", 4, 64)));

@@ -460,4 +460,30 @@ class SurvivalCraftingTest {
         }
     }
 
+    @Test
+    void farmingFoodAndGoldenConsumableRecipesAreRegistered() {
+        assertEquals(Map.of("minecraft:sugar_cane", 1),
+                recipes.find("minecraft:sugar_from_sugar_cane").ingredients());
+        assertEquals(Map.of("minecraft:wheat", 2, "minecraft:cocoa_beans", 1),
+                recipes.find("minecraft:cookie").ingredients());
+        assertEquals(8, recipes.find("minecraft:cookie").result().count());
+        assertEquals(Map.of("minecraft:pumpkin", 1, "minecraft:sugar", 1, "minecraft:egg", 1),
+                recipes.find("minecraft:pumpkin_pie").ingredients());
+        assertEquals(Map.of("minecraft:brown_mushroom", 1, "minecraft:red_mushroom", 1,
+                        "minecraft:bowl", 1),
+                recipes.find("minecraft:mushroom_stew").ingredients());
+        assertEquals(Map.of("minecraft:beetroot", 6, "minecraft:bowl", 1),
+                recipes.find("minecraft:beetroot_soup").ingredients());
+        assertEquals(Map.of("minecraft:cooked_rabbit", 1, "minecraft:carrot", 1,
+                        "minecraft:baked_potato", 1, "minecraft:brown_mushroom", 1,
+                        "minecraft:bowl", 1),
+                recipes.find("minecraft:rabbit_stew").ingredients());
+        assertEquals(Map.of("minecraft:apple", 1, "minecraft:gold_ingot", 8),
+                recipes.find("minecraft:golden_apple").ingredients());
+        assertEquals(Map.of("minecraft:carrot", 1, "minecraft:gold_nugget", 8),
+                recipes.find("minecraft:golden_carrot").ingredients());
+        assertEquals(Map.of("minecraft:melon_slice", 1, "minecraft:gold_nugget", 8),
+                recipes.find("minecraft:glistering_melon_slice").ingredients());
+    }
+
 }

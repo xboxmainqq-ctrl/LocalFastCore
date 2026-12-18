@@ -29,7 +29,7 @@ public final class CraftingRecipeRegistry {
     }
 
     public static CraftingRecipeRegistry vanillaSubset() {
-        return new CraftingRecipeRegistry(List.of(
+        List<CraftingRecipe> recipes = new ArrayList<>(List.of(
                 new CraftingRecipe("minecraft:iron_nuggets_from_iron_ingot",
                         Map.of("minecraft:iron_ingot", 1),
                         new ItemStack("minecraft:iron_nugget", 9, 64)),
@@ -93,6 +93,33 @@ public final class CraftingRecipeRegistry {
                 CraftingRecipe.shaped("minecraft:bread", List.of("WWW"),
                         Map.of('W', "minecraft:wheat"), new ItemStack("minecraft:bread", 1, 64))
         ));
+        addSurvivalRecipes(recipes);
+        return new CraftingRecipeRegistry(recipes);
+    }
+
+    private static void addSurvivalRecipes(List<CraftingRecipe> recipes) {
+        String[] materials = {"wooden", "stone", "iron", "golden", "diamond"};
+        String[] ingredients = {"oak_planks", "cobblestone", "iron_ingot", "gold_ingot", "diamond"};
+        for (int i = 0; i < materials.length; i++) {
+            String material = "minecraft:" + ingredients[i];
+            addTool(recipes, materials[i] + "_pickaxe", List.of("MMM", " S ", " S "), material);
+            addTool(recipes, materials[i] + "_axe", List.of("MM", "MS", " S"), material);
+            addTool(recipes, materials[i] + "_shovel", List.of("M", "S", "S"), material);
+            addTool(recipes, materials[i] + "_hoe", List.of("MM", " S", " S"), material);
+            addTool(recipes, materials[i] + "_sword", List.of("M", "M", "S"), material);
+        }
+        recipes.add(CraftingRecipe.shaped("minecraft:furnace", List.of("CCC", "C C", "CCC"),
+                Map.of('C', "minecraft:cobblestone"), new ItemStack("minecraft:furnace", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:chest", List.of("PPP", "P P", "PPP"),
+                Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:chest", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:torch", List.of("C", "S"),
+                Map.of('C', "minecraft:coal", 'S', "minecraft:stick"), new ItemStack("minecraft:torch", 4, 64)));
+    }
+
+    private static void addTool(List<CraftingRecipe> recipes, String name, List<String> pattern, String material) {
+        String id = "minecraft:" + name;
+        recipes.add(CraftingRecipe.shaped(id, pattern, Map.of('M', material, 'S', "minecraft:stick"),
+                new ItemStack(id, 1, 1)));
     }
 
     public CraftingRecipe find(String id) {

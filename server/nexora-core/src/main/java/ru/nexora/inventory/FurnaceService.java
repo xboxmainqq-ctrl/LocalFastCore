@@ -44,6 +44,40 @@ public final class FurnaceService {
             "minecraft:coal", 1600,
             "minecraft:charcoal", 1600,
             "minecraft:oak_log", 300,
+            "minecraft:spruce_log", 300,
+            "minecraft:birch_log", 300,
+            "minecraft:jungle_log", 300,
+            "minecraft:acacia_log", 300,
+            "minecraft:dark_oak_log", 300,
+            "minecraft:mangrove_log", 300,
+            "minecraft:cherry_log", 300,
+            "minecraft:pale_oak_log", 300,
+            "minecraft:crimson_stem", 300,
+            "minecraft:warped_stem", 300,
+            "minecraft:stripped_oak_log", 300,
+            "minecraft:stripped_spruce_log", 300,
+            "minecraft:stripped_birch_log", 300,
+            "minecraft:stripped_jungle_log", 300,
+            "minecraft:stripped_acacia_log", 300,
+            "minecraft:stripped_dark_oak_log", 300,
+            "minecraft:stripped_mangrove_log", 300,
+            "minecraft:stripped_cherry_log", 300,
+            "minecraft:stripped_pale_oak_log", 300,
+            "minecraft:stripped_crimson_stem", 300,
+            "minecraft:stripped_warped_stem", 300,
+            "minecraft:spruce_planks", 300,
+            "minecraft:birch_planks", 300,
+            "minecraft:jungle_planks", 300,
+            "minecraft:acacia_planks", 300,
+            "minecraft:dark_oak_planks", 300,
+            "minecraft:mangrove_planks", 300,
+            "minecraft:cherry_planks", 300,
+            "minecraft:pale_oak_planks", 300,
+            "minecraft:crimson_planks", 300,
+            "minecraft:warped_planks", 300,
+            "minecraft:bamboo", 50,
+            "minecraft:bamboo_block", 300,
+            "minecraft:dried_kelp_block", 4000,
             "minecraft:oak_planks", 300,
             "minecraft:stick", 100
     );
@@ -214,6 +248,23 @@ public final class FurnaceService {
         addRecipe(recipes, "minecraft:ancient_debris", "minecraft:netherite_scrap", RecipeGroup.ALL, 2000);
         addRecipe(recipes, "minecraft:clay", "minecraft:hardened_clay", RecipeGroup.ALL, 100);
         addRecipe(recipes, "minecraft:sea_pickle", "minecraft:lime_dye", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:iron_ore", "minecraft:iron_ingot", RecipeGroup.METALS, 700);
+        addRecipe(recipes, "minecraft:deepslate_iron_ore", "minecraft:iron_ingot", RecipeGroup.METALS, 700);
+        addRecipe(recipes, "minecraft:gold_ore", "minecraft:gold_ingot", RecipeGroup.METALS, 1000);
+        addRecipe(recipes, "minecraft:deepslate_gold_ore", "minecraft:gold_ingot", RecipeGroup.METALS, 1000);
+        addRecipe(recipes, "minecraft:copper_ore", "minecraft:copper_ingot", RecipeGroup.METALS, 700);
+        addRecipe(recipes, "minecraft:deepslate_copper_ore", "minecraft:copper_ingot", RecipeGroup.METALS, 700);
+        addRecipe(recipes, "minecraft:porkchop", "minecraft:cooked_porkchop", RecipeGroup.FOOD, 350);
+        addRecipe(recipes, "minecraft:kelp", "minecraft:dried_kelp", RecipeGroup.FOOD, 100);
+        addRecipe(recipes, "minecraft:chorus_fruit", "minecraft:popped_chorus_fruit", RecipeGroup.FOOD, 100);
+        String[] charcoalInputs = {"oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log",
+                "dark_oak_log", "mangrove_log", "cherry_log", "pale_oak_log", "stripped_oak_log",
+                "stripped_spruce_log", "stripped_birch_log", "stripped_jungle_log", "stripped_acacia_log",
+                "stripped_dark_oak_log", "stripped_mangrove_log", "stripped_cherry_log", "stripped_pale_oak_log",
+                "crimson_stem", "warped_stem", "stripped_crimson_stem", "stripped_warped_stem"};
+        for (String input : charcoalInputs) {
+            addRecipe(recipes, "minecraft:" + input, "minecraft:charcoal", RecipeGroup.ALL, 100);
+        }
         return Map.copyOf(recipes);
     }
 

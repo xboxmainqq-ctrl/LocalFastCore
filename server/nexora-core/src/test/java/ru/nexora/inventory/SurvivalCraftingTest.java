@@ -241,6 +241,29 @@ class SurvivalCraftingTest {
                 recipes.find("minecraft:lead").ingredients());
         assertEquals(Map.of("minecraft:stick", 6, "minecraft:stone_block_slab", 1),
                 recipes.find("minecraft:armor_stand").ingredients());
+        assertEquals(Map.of("minecraft:iron_ingot", 5),
+                recipes.find("minecraft:minecart").ingredients());
+        assertEquals(Map.of("minecraft:minecart", 1, "minecraft:chest", 1),
+                recipes.find("minecraft:chest_minecart").ingredients());
+        assertEquals(Map.of("minecraft:minecart", 1, "minecraft:tnt", 1),
+                recipes.find("minecraft:tnt_minecart").ingredients());
+        assertEquals(Map.of("minecraft:minecart", 1, "minecraft:hopper", 1),
+                recipes.find("minecraft:hopper_minecart").ingredients());
+        assertEquals(Map.of("minecraft:oak_planks", 6, "minecraft:iron_ingot", 1),
+                recipes.find("minecraft:shield").ingredients());
+        assertEquals(Map.of("minecraft:string", 1, "minecraft:stick", 3,
+                        "minecraft:tripwire_hook", 1, "minecraft:iron_ingot", 1),
+                recipes.find("minecraft:crossbow").ingredients());
+        assertEquals(4, recipes.find("minecraft:arrow").result().count());
+        assertEquals(3, recipes.find("minecraft:firework_rocket").result().count());
+        assertEquals(Map.of("minecraft:bamboo", 6, "minecraft:string", 1),
+                recipes.find("minecraft:scaffolding").ingredients());
+        assertEquals(Map.of("minecraft:obsidian", 8, "minecraft:eye_of_ender", 1),
+                recipes.find("minecraft:ender_chest").ingredients());
+        assertEquals(Map.of("minecraft:glass", 7, "minecraft:eye_of_ender", 1,
+                        "minecraft:ghast_tear", 1), recipes.find("minecraft:end_crystal").ingredients());
+        assertEquals(Map.of("minecraft:glass", 5, "minecraft:nether_star", 1,
+                        "minecraft:obsidian", 3), recipes.find("minecraft:beacon").ingredients());
     }
 
     @Test

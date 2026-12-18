@@ -125,6 +125,7 @@ public final class CraftingRecipeRegistry {
         recipes.add(CraftingRecipe.shaped("minecraft:bow", List.of(" TS", "T S", " TS"),
                 Map.of('T', "minecraft:stick", 'S', "minecraft:string"), new ItemStack("minecraft:bow", 1, 1)));
         addWoodFamilyRecipes(recipes);
+        addWoodDecorationRecipes(recipes);
     }
 
 
@@ -171,6 +172,41 @@ public final class CraftingRecipeRegistry {
                         List.of("PPP", "PPP"), Map.of('P', planks),
                         new ItemStack("minecraft:" + wood + "_trapdoor", 2, 64)));
             }
+        }
+    }
+
+
+    /** Common wood building blocks and redstone components for every Bedrock wood family. */
+    private static void addWoodDecorationRecipes(List<CraftingRecipe> recipes) {
+        String[] families = {
+                "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+                "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"
+        };
+        for (String wood : families) {
+            String planks = "minecraft:" + wood + "_planks";
+            String prefix = "minecraft:" + wood + "_";
+            recipes.add(CraftingRecipe.shaped(prefix + "stairs",
+                    List.of("P  ", "PP ", "PPP"), Map.of('P', planks),
+                    new ItemStack(prefix + "stairs", 6, 64)));
+            recipes.add(CraftingRecipe.shaped(prefix + "slab",
+                    List.of("PPP"), Map.of('P', planks),
+                    new ItemStack(prefix + "slab", 6, 64)));
+            recipes.add(CraftingRecipe.shaped(prefix + "fence",
+                    List.of("PSP", "PSP"), Map.of('P', planks, 'S', "minecraft:stick"),
+                    new ItemStack(prefix + "fence", 3, 64)));
+            String gateId = wood.equals("oak") ? "minecraft:fence_gate" : prefix + "fence_gate";
+            recipes.add(CraftingRecipe.shaped(prefix + "fence_gate",
+                    List.of("SPS", "SPS"), Map.of('P', planks, 'S', "minecraft:stick"),
+                    new ItemStack(gateId, 1, 64)));
+            String buttonId = wood.equals("oak") ? "minecraft:wooden_button" : prefix + "button";
+            recipes.add(CraftingRecipe.shaped(prefix + "button",
+                    List.of("P"), Map.of('P', planks), new ItemStack(buttonId, 1, 64)));
+            String plateId = wood.equals("oak") ? "minecraft:wooden_pressure_plate" : prefix + "pressure_plate";
+            recipes.add(CraftingRecipe.shaped(prefix + "pressure_plate",
+                    List.of("PP"), Map.of('P', planks), new ItemStack(plateId, 1, 64)));
+            recipes.add(CraftingRecipe.shaped(prefix + "sign",
+                    List.of("PPP", "PPP", " S "), Map.of('P', planks, 'S', "minecraft:stick"),
+                    new ItemStack(prefix + "sign", 3, 16)));
         }
     }
 

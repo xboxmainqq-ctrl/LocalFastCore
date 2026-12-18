@@ -191,7 +191,7 @@ class SurvivalCraftingTest {
                 recipes.find("minecraft:bookshelf").ingredients());
         assertEquals(Map.of("minecraft:oak_slab", 4, "minecraft:bookshelf", 1),
                 recipes.find("minecraft:lectern").ingredients());
-        assertEquals(Map.of("minecraft:stick", 2, "minecraft:stone_slab", 1,
+        assertEquals(Map.of("minecraft:stick", 2, "minecraft:stone_block_slab", 1,
                         "minecraft:oak_planks", 2),
                 recipes.find("minecraft:grindstone").ingredients());
         assertEquals(Map.of("minecraft:iron_ingot", 2, "minecraft:oak_planks", 4),

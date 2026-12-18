@@ -186,6 +186,31 @@ class SurvivalCraftingTest {
     }
 
     @Test
+    void progressionWorkstationsAndUtilityBlocksHaveVanillaIngredients() {
+        assertEquals(Map.of("minecraft:oak_planks", 6, "minecraft:book", 3),
+                recipes.find("minecraft:bookshelf").ingredients());
+        assertEquals(Map.of("minecraft:oak_slab", 4, "minecraft:bookshelf", 1),
+                recipes.find("minecraft:lectern").ingredients());
+        assertEquals(Map.of("minecraft:stick", 2, "minecraft:stone_slab", 1,
+                        "minecraft:oak_planks", 2),
+                recipes.find("minecraft:grindstone").ingredients());
+        assertEquals(Map.of("minecraft:iron_ingot", 2, "minecraft:oak_planks", 4),
+                recipes.find("minecraft:smithing_table").ingredients());
+        assertEquals(Map.of("minecraft:stick", 3, "minecraft:coal", 1, "minecraft:oak_log", 3),
+                recipes.find("minecraft:campfire").ingredients());
+        assertEquals(Map.of("minecraft:iron_nugget", 8, "minecraft:torch", 1),
+                recipes.find("minecraft:lantern").ingredients());
+        assertEquals(Map.of("minecraft:iron_ingot", 1, "minecraft:stone", 3),
+                recipes.find("minecraft:stonecutter").ingredients());
+        assertEquals(Map.of("minecraft:iron_block", 3, "minecraft:iron_ingot", 4),
+                recipes.find("minecraft:anvil").ingredients());
+        assertEquals(Map.of("minecraft:blaze_rod", 1, "minecraft:cobblestone", 3),
+                recipes.find("minecraft:brewing_stand").ingredients());
+        assertEquals(Map.of("minecraft:book", 1, "minecraft:diamond", 2, "minecraft:obsidian", 4),
+                recipes.find("minecraft:enchanting_table").ingredients());
+    }
+
+    @Test
     void alternateWoodToolRecipeUsesWoodenToolOutputNotRecipeIdentifier() {
         CraftingRecipe recipe = recipes.find("minecraft:wooden_pickaxe_from_spruce");
         assertNotNull(recipe);

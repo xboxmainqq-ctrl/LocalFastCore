@@ -358,4 +358,29 @@ class SurvivalCraftingTest {
         }
     }
 
+
+    @Test
+    void allDyeColorsHaveWoolCarpetGlassPaneAndTerracottaRecipes() {
+        String[] colors = {"white", "orange", "magenta", "light_blue", "yellow", "lime",
+                "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown",
+                "green", "red", "black"};
+        for (String color : colors) {
+            String dye = "minecraft:" + color + "_dye";
+            String glass = "minecraft:" + color + "_stained_glass";
+            assertNotNull(recipes.find("minecraft:" + color + "_stained_glass"));
+            assertEquals(Map.of("minecraft:glass", 8, dye, 1),
+                    recipes.find("minecraft:" + color + "_stained_glass").ingredients());
+            assertEquals(16, recipes.find("minecraft:" + color + "_stained_glass_pane").result().count());
+            assertEquals(Map.of(glass, 6),
+                    recipes.find("minecraft:" + color + "_stained_glass_pane").ingredients());
+            assertEquals(Map.of("minecraft:terracotta", 8, dye, 1),
+                    recipes.find("minecraft:" + color + "_terracotta").ingredients());
+            if (!color.equals("white")) {
+                assertEquals(Map.of("minecraft:white_wool", 1, dye, 1),
+                        recipes.find("minecraft:" + color + "_wool_from_dye").ingredients());
+                assertEquals(3, recipes.find("minecraft:" + color + "_carpet_from_wool").result().count());
+            }
+        }
+    }
+
 }

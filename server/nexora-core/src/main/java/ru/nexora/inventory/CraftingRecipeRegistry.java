@@ -590,7 +590,7 @@ public final class CraftingRecipeRegistry {
             recipes.add(new CraftingRecipe("minecraft:" + color + "_stained_glass_pane",
                     Map.of(glass, 6), new ItemStack(pane, 16, 64)));
             recipes.add(new CraftingRecipe("minecraft:" + color + "_terracotta",
-                    Map.of("minecraft:terracotta", 8, dye, 1), new ItemStack(terracotta, 8, 64)));
+                    Map.of("minecraft:hardened_clay", 8, dye, 1), new ItemStack(terracotta, 8, 64)));
         }
     }
 

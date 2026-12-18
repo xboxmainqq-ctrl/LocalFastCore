@@ -130,6 +130,7 @@ public final class CraftingRecipeRegistry {
         addProgressionRecipes(recipes);
         addResourceAndCopperRecipes(recipes);
         addColorDecorationRecipes(recipes);
+        addAdvancedUtilityRecipes(recipes);
     }
 
 
@@ -617,6 +618,29 @@ public final class CraftingRecipeRegistry {
 
 
     /** Color variants use only concrete item identifiers present in Bedrock 1.26.60. */
+    /** Additional portable utility, fireworks, and turtle progression recipes. */
+    private static void addAdvancedUtilityRecipes(List<CraftingRecipe> recipes) {
+        recipes.add(new CraftingRecipe("minecraft:writable_book",
+                Map.of("minecraft:book", 1, "minecraft:feather", 1, "minecraft:ink_sac", 1),
+                new ItemStack("minecraft:writable_book", 1, 1)));
+        recipes.add(CraftingRecipe.shaped("minecraft:end_rod",
+                List.of("B", "C"),
+                Map.of('B', "minecraft:blaze_rod", 'C', "minecraft:popped_chorus_fruit"),
+                new ItemStack("minecraft:end_rod", 4, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:turtle_helmet",
+                List.of("SSS", "S S"), Map.of('S', "minecraft:turtle_scute"),
+                new ItemStack("minecraft:turtle_helmet", 1, 1)));
+
+        String[] colors = {"white", "orange", "magenta", "light_blue", "yellow", "lime",
+                "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown",
+                "green", "red", "black"};
+        for (String color : colors) {
+            recipes.add(new CraftingRecipe("minecraft:firework_star_from_" + color + "_dye",
+                    Map.of("minecraft:gunpowder", 1, "minecraft:" + color + "_dye", 1),
+                    new ItemStack("minecraft:firework_star", 1, 64)));
+        }
+    }
+
     private static void addColorDecorationRecipes(List<CraftingRecipe> recipes) {
         String[] colors = {"white", "orange", "magenta", "light_blue", "yellow", "lime",
                 "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown",

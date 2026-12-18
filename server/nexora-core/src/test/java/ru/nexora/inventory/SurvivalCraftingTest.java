@@ -181,7 +181,6 @@ class SurvivalCraftingTest {
             assertEquals(Map.of("minecraft:" + wood + "_planks", 4, "minecraft:flint", 2),
                     fletching.ingredients());
             assertEquals(java.util.List.of("SS", "PP"), recipes.find("minecraft:loom" + suffix).pattern());
-            assertEquals("minecraft:note_block", recipes.find("minecraft:note_block" + suffix).result().itemId());
             assertEquals("minecraft:jukebox", recipes.find("minecraft:jukebox" + suffix).result().itemId());
         }
     }

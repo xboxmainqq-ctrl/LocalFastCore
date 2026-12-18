@@ -75,8 +75,9 @@ class ChunkStreamingQueueTest {
         assertEquals(ChunkStreamingQueue.chunkKey(0, 0), first.get(0));
         assertEquals(ChunkStreamingQueue.chunkKey(0, 1), first.get(1));
         assertEquals(ChunkStreamingQueue.chunkKey(0, 2), first.get(2));
-        assertTrue(first.contains(ChunkStreamingQueue.chunkKey(-1, 0))
-                || first.contains(ChunkStreamingQueue.chunkKey(1, 0)));
+        assertTrue(first.contains(ChunkStreamingQueue.chunkKey(-1, 1))
+                || first.contains(ChunkStreamingQueue.chunkKey(1, 1)),
+                "Forward diagonal chunks should be admitted before side and rear chunks");
     }
 
     @Test

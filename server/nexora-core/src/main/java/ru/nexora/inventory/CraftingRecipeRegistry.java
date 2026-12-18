@@ -158,7 +158,7 @@ public final class CraftingRecipeRegistry {
                 recipes.add(CraftingRecipe.shaped("minecraft:bamboo_raft",
                         List.of("P P", "PPP"), Map.of('P', planks),
                         new ItemStack("minecraft:bamboo_raft", 1, 1)));
-            } else if (!wood.equals("crimson") && !wood.equals("warped")) {
+            } else if (!wood.equals("oak") && !wood.equals("crimson") && !wood.equals("warped")) {
                 recipes.add(CraftingRecipe.shaped("minecraft:" + wood + "_boat",
                         List.of("P P", "PPP"), Map.of('P', planks),
                         new ItemStack("minecraft:" + wood + "_boat", 1, 1)));

@@ -321,8 +321,8 @@ public final class CraftingRecipeRegistry {
                 Map.of('F', "minecraft:flint", 'I', "minecraft:iron_ingot"),
                 new ItemStack("minecraft:flint_and_steel", 1, 1)));
         recipes.add(CraftingRecipe.shaped("minecraft:lead",
-                List.of("SS ", "SS ", "  S"),
-                Map.of('S', "minecraft:string"),
+                List.of("SS ", "SLS", "  S"),
+                Map.of('S', "minecraft:string", 'L', "minecraft:slime_ball"),
                 new ItemStack("minecraft:lead", 2, 64)));
 
         // Rail transport and redstone components.
@@ -375,8 +375,8 @@ public final class CraftingRecipeRegistry {
                 List.of("B B", " B "),
                 Map.of('B', "minecraft:brick"), new ItemStack("minecraft:flower_pot", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:armor_stand",
-                List.of("SSS", " S ", "SSS"),
-                Map.of('S', "minecraft:stick"),
+                List.of(" S ", "SSS", "SLS"),
+                Map.of('S', "minecraft:stick", 'L', "minecraft:stone_block_slab"),
                 new ItemStack("minecraft:armor_stand", 1, 16)));
         recipes.add(CraftingRecipe.shaped("minecraft:tnt",
                 List.of("GSG", "SGS", "GSG"),

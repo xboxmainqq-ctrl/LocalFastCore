@@ -482,7 +482,7 @@ public final class CraftingRecipeRegistry {
         recipes.add(new CraftingRecipe("minecraft:glowstone",
                 Map.of("minecraft:glowstone_dust", 4), new ItemStack("minecraft:glowstone", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:fire_charge",
-                List.of(" G ", "C B", " G "),
+                List.of("G", "C", "B"),
                 Map.of('G', "minecraft:gunpowder", 'C', "minecraft:coal", 'B', "minecraft:blaze_powder"),
                 new ItemStack("minecraft:fire_charge", 3, 64)));
 
@@ -560,7 +560,7 @@ public final class CraftingRecipeRegistry {
                 "mangrove", "cherry", "pale_oak"};
         for (String wood : chestBoats) {
             String boat = "minecraft:" + wood + "_boat";
-            String result = wood.equals("oak") ? "minecraft:chest_boat" : "minecraft:" + wood + "_chest_boat";
+            String result = "minecraft:" + wood + "_chest_boat";
             recipes.add(new CraftingRecipe("minecraft:" + wood + "_chest_boat",
                     Map.of(boat, 1, "minecraft:chest", 1), new ItemStack(result, 1, 1)));
         }

@@ -114,6 +114,51 @@ class SurvivalCraftingTest {
     }
 
     @Test
+    void woodFamiliesHaveBuildingDecorationAndRedstoneRecipes() {
+        String[] families = {
+                "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+                "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"
+        };
+        for (String wood : families) {
+            String prefix = "minecraft:" + wood + "_";
+            CraftingRecipe stairs = recipes.find(prefix + "stairs");
+            assertNotNull(stairs, wood + " stairs");
+            assertEquals(6, stairs.result().count());
+            assertEquals(6, stairs.ingredients().get(prefix + "planks"));
+
+            CraftingRecipe slab = recipes.find(prefix + "slab");
+            assertNotNull(slab, wood + " slab");
+            assertEquals(6, slab.result().count());
+
+            CraftingRecipe fence = recipes.find(prefix + "fence");
+            assertNotNull(fence, wood + " fence");
+            assertEquals(3, fence.result().count());
+            assertEquals(Map.of(prefix + "planks", 4, "minecraft:stick", 2), fence.ingredients());
+
+            CraftingRecipe gate = recipes.find(prefix + "fence_gate");
+            assertNotNull(gate, wood + " fence gate");
+            assertEquals(1, gate.result().count());
+
+            CraftingRecipe button = recipes.find(prefix + "button");
+            assertNotNull(button, wood + " button");
+            assertEquals(1, button.result().count());
+
+            CraftingRecipe plate = recipes.find(prefix + "pressure_plate");
+            assertNotNull(plate, wood + " pressure plate");
+            assertEquals(1, plate.result().count());
+
+            CraftingRecipe sign = recipes.find(prefix + "sign");
+            assertNotNull(sign, wood + " sign");
+            assertEquals(3, sign.result().count());
+            assertEquals(1, sign.ingredients().get("minecraft:stick"));
+        }
+        assertEquals("minecraft:fence_gate", recipes.find("minecraft:oak_fence_gate").result().itemId());
+        assertEquals("minecraft:wooden_button", recipes.find("minecraft:oak_button").result().itemId());
+        assertEquals("minecraft:wooden_pressure_plate",
+                recipes.find("minecraft:oak_pressure_plate").result().itemId());
+    }
+
+    @Test
     void alternateWoodToolRecipeUsesWoodenToolOutputNotRecipeIdentifier() {
         CraftingRecipe recipe = recipes.find("minecraft:wooden_pickaxe_from_spruce");
         assertNotNull(recipe);

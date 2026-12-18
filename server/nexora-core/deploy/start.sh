@@ -5,6 +5,13 @@ if [ ! -f server.jar ]; then
   echo "NEXORA: server.jar is missing. Upload the packaged server.jar beside this script." >&2
   exit 1
 fi
+if [ -f server.jar.sha256 ]; then
+  if ! command -v sha256sum >/dev/null 2>&1; then
+    echo "NEXORA: sha256sum is required to verify server.jar before launch." >&2
+    exit 1
+  fi
+  sha256sum -c server.jar.sha256
+fi
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 if ! command -v "$JAVA_BIN" >/dev/null 2>&1; then
   echo "NEXORA requires Java 21 or newer. Set JAVA_HOME or put java on PATH." >&2

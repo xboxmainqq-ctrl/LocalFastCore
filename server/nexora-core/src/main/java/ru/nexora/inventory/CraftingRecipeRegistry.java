@@ -117,9 +117,9 @@ public final class CraftingRecipeRegistry {
         recipes.add(CraftingRecipe.shaped("minecraft:oak_boat", List.of("P P", "PPP"),
                 Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:oak_boat", 1, 1)));
         recipes.add(CraftingRecipe.shaped("minecraft:oak_door", List.of("PP", "PP", "PP"),
-                Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:oak_door", 3, 64)));
+                Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:wooden_door", 3, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:oak_trapdoor", List.of("PPP", "PPP"),
-                Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:oak_trapdoor", 2, 64)));
+                Map.of('P', "minecraft:oak_planks"), new ItemStack("minecraft:trapdoor", 2, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:ladder", List.of("S S", "SSS", "S S"),
                 Map.of('S', "minecraft:stick"), new ItemStack("minecraft:ladder", 3, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:bow", List.of(" TS", "T S", " TS"),

@@ -360,6 +360,38 @@ class SurvivalCraftingTest {
 
 
     @Test
+    void naturalDyeSourcesAndColorMixingRecipesAreRegistered() {
+        assertEquals(Map.of("minecraft:bone", 1),
+                recipes.find("minecraft:bone_meal_from_bone").ingredients());
+        assertEquals(3, recipes.find("minecraft:bone_meal_from_bone").result().count());
+        assertEquals(Map.of("minecraft:bone_meal", 1),
+                recipes.find("minecraft:white_dye_from_bone_meal").ingredients());
+        assertEquals(Map.of("minecraft:ink_sac", 1),
+                recipes.find("minecraft:black_dye_from_ink_sac").ingredients());
+        assertEquals(Map.of("minecraft:cocoa_beans", 1),
+                recipes.find("minecraft:brown_dye_from_cocoa_beans").ingredients());
+        assertEquals(Map.of("minecraft:lapis_lazuli", 1),
+                recipes.find("minecraft:blue_dye_from_lapis").ingredients());
+        assertEquals(Map.of("minecraft:blue_dye", 1, "minecraft:white_dye", 1),
+                recipes.find("minecraft:light_blue_dye_from_mixing").ingredients());
+        assertEquals(Map.of("minecraft:red_dye", 1, "minecraft:yellow_dye", 1),
+                recipes.find("minecraft:orange_dye_from_mixing").ingredients());
+        assertEquals(Map.of("minecraft:green_dye", 1, "minecraft:white_dye", 1),
+                recipes.find("minecraft:lime_dye_from_mixing").ingredients());
+        assertEquals(2, recipes.find("minecraft:purple_dye_from_mixing").result().count());
+        assertEquals(2, recipes.find("minecraft:cyan_dye_from_mixing").result().count());
+        assertEquals(2, recipes.find("minecraft:pink_dye_from_mixing").result().count());
+        assertEquals(2, recipes.find("minecraft:gray_dye_from_mixing").result().count());
+
+        CraftingRecipe sunflower = recipes.find("minecraft:sunflower_to_yellow_dye");
+        assertEquals("minecraft:yellow_dye", sunflower.result().itemId());
+        assertEquals(2, sunflower.result().count());
+        assertEquals(Map.of("minecraft:cornflower", 1),
+                recipes.find("minecraft:cornflower_to_blue_dye").ingredients());
+        assertEquals(2, recipes.find("minecraft:rose_bush_to_red_dye").result().count());
+    }
+
+    @Test
     void coloredConcreteCandlesAndShulkerBoxesHaveVerifiedRecipes() {
         assertEquals(Map.of("minecraft:string", 1, "minecraft:honeycomb", 1),
                 recipes.find("minecraft:candle").ingredients());

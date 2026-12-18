@@ -69,6 +69,10 @@ class ChunkStreamingQueueTest {
     @Test
     void rejectsInvalidRadiusBudgetAndAdvanceCount() {
         assertThrows(IllegalArgumentException.class, () -> new ChunkStreamingQueue(0, 0, 33));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ChunkStreamingQueue(Integer.MAX_VALUE, 0, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ChunkStreamingQueue(0, Integer.MIN_VALUE, 1));
         ChunkStreamingQueue queue = new ChunkStreamingQueue(0, 0, 0);
         assertThrows(IllegalArgumentException.class, () -> queue.peekBatch(0));
         assertThrows(IllegalArgumentException.class, () -> queue.advance(2));

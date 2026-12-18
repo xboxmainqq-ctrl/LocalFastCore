@@ -422,10 +422,7 @@ public final class CraftingRecipeRegistry {
                 new ItemStack("minecraft:hopper_minecart", 1, 1)));
 
         // Ranged equipment, ammunition and construction utility.
-        recipes.add(CraftingRecipe.shaped("minecraft:shield",
-                List.of("PPP", "PIP", " P "),
-                Map.of('P', "minecraft:oak_planks", 'I', "minecraft:iron_ingot"),
-                new ItemStack("minecraft:shield", 1, 1)));
+        // The shield recipe is already part of the base vanilla subset.
         recipes.add(CraftingRecipe.shaped("minecraft:crossbow",
                 List.of(" TS", "SHS", " I "),
                 Map.of('T', "minecraft:string", 'S', "minecraft:stick",

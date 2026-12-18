@@ -54,7 +54,7 @@ public final class WorldStorage {
     public void saveChunk(WorldChunk chunk) throws IOException {
         Objects.requireNonNull(chunk, "chunk");
         WorldChunk.PersistenceSnapshot snapshot = chunk.persistenceSnapshot();
-        saveChunkSnapshot(chunk.chunkX(), chunk.chunkZ(), snapshot.sections());
+        saveChunkSnapshot(chunk.chunkX(), chunk.chunkZ(), snapshot.sectionsForStorage());
         chunk.markPersisted(snapshot.revision());
     }
 

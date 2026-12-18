@@ -447,11 +447,11 @@ public final class CraftingRecipeRegistry {
         // Late-game utility and decorative blocks.
         recipes.add(CraftingRecipe.shaped("minecraft:ender_chest",
                 List.of("OOO", "OEO", "OOO"),
-                Map.of('O', "minecraft:obsidian", 'E', "minecraft:eye_of_ender"),
+                Map.of('O', "minecraft:obsidian", 'E', "minecraft:ender_eye"),
                 new ItemStack("minecraft:ender_chest", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:end_crystal",
                 List.of("GGG", "GEG", "GTG"),
-                Map.of('G', "minecraft:glass", 'E', "minecraft:eye_of_ender",
+                Map.of('G', "minecraft:glass", 'E', "minecraft:ender_eye",
                         'T', "minecraft:ghast_tear"),
                 new ItemStack("minecraft:end_crystal", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:beacon",

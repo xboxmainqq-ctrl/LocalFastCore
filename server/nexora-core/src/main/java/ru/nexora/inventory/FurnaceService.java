@@ -42,6 +42,7 @@ public final class FurnaceService {
             "minecraft:coal_block", 16000,
             "minecraft:blaze_rod", 2400,
             "minecraft:coal", 1600,
+            "minecraft:charcoal", 1600,
             "minecraft:oak_log", 300,
             "minecraft:oak_planks", 300,
             "minecraft:stick", 100
@@ -201,6 +202,12 @@ public final class FurnaceService {
         addRecipe(recipes, "minecraft:cod", "minecraft:cooked_cod", RecipeGroup.FOOD, 350);
         addRecipe(recipes, "minecraft:rabbit", "minecraft:cooked_rabbit", RecipeGroup.FOOD, 350);
         addRecipe(recipes, "minecraft:mutton", "minecraft:cooked_mutton", RecipeGroup.FOOD, 350);
+        addRecipe(recipes, "minecraft:sand", "minecraft:glass", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:cobblestone", "minecraft:stone", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:stone", "minecraft:smooth_stone", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:clay_ball", "minecraft:brick", RecipeGroup.ALL, 300);
+        addRecipe(recipes, "minecraft:oak_log", "minecraft:charcoal", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:cactus", "minecraft:green_dye", RecipeGroup.ALL, 200);
         return Map.copyOf(recipes);
     }
 

@@ -258,9 +258,9 @@ class SurvivalCraftingTest {
         assertEquals(3, recipes.find("minecraft:firework_rocket").result().count());
         assertEquals(Map.of("minecraft:bamboo", 6, "minecraft:string", 1),
                 recipes.find("minecraft:scaffolding").ingredients());
-        assertEquals(Map.of("minecraft:obsidian", 8, "minecraft:eye_of_ender", 1),
+        assertEquals(Map.of("minecraft:obsidian", 8, "minecraft:ender_eye", 1),
                 recipes.find("minecraft:ender_chest").ingredients());
-        assertEquals(Map.of("minecraft:glass", 7, "minecraft:eye_of_ender", 1,
+        assertEquals(Map.of("minecraft:glass", 7, "minecraft:ender_eye", 1,
                         "minecraft:ghast_tear", 1), recipes.find("minecraft:end_crystal").ingredients());
         assertEquals(Map.of("minecraft:glass", 5, "minecraft:nether_star", 1,
                         "minecraft:obsidian", 3), recipes.find("minecraft:beacon").ingredients());

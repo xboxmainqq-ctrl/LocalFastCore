@@ -114,7 +114,15 @@ jobs:
           path: |
             server/nexora-core/target/server.jar
             server/nexora-core/target/server.jar.sha256
-            server/nexora-core/target/server.jar.sig
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload optional official build signature
+        if: success() && hashFiles('server/nexora-core/target/server.jar.sig') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-core-signature-${{ github.sha }}
+          path: server/nexora-core/target/server.jar.sig
           if-no-files-found: error
           retention-days: 7
 
@@ -125,7 +133,8 @@ jobs:
           bundle="server/nexora-core/target/install-bundle"
           mkdir -p "$bundle"
           cp server/nexora-core/target/server.jar "$bundle/server.jar"
-          cp server/nexora-core/target/server.jar.sha256 "$bundle/server.jar.sha256"
+          (cd "$bundle" && sha256sum server.jar > server.jar.sha256)
+          if [ -f server/nexora-core/target/server.jar.sig ]; then cp server/nexora-core/target/server.jar.sig "$bundle/server.jar.sig"; fi
           cp server/nexora-core/INSTALL.md "$bundle/INSTALL.md"
           cp server/nexora-core/deploy/start.sh "$bundle/start.sh"
           cp server/nexora-core/deploy/start.bat "$bundle/start.bat"

@@ -14,9 +14,14 @@ if exist server.jar.sha256 (
     exit /b 1
   )
 )
-java -version 2>&1 | findstr /R /C:"version \"1[7-9]\"" /C:"version \"2[1-9]\"" >nul
-if errorlevel 1 (
-  echo NEXORA requires Java 21 or newer. Install a 64-bit Java 21 runtime and add it to PATH.
+for /f "tokens=3" %%V in ('java -version 2^>^&1 ^| findstr /i "version"') do set "JAVA_VERSION=%%~V"
+for /f "tokens=1 delims=." %%M in ("!JAVA_VERSION!") do set "JAVA_MAJOR=%%M"
+if not defined JAVA_MAJOR (
+  echo NEXORA could not determine the Java version. Install Java 21 or newer.
+  exit /b 1
+)
+if !JAVA_MAJOR! LSS 21 (
+  echo NEXORA requires Java 21 or newer; detected Java !JAVA_MAJOR!.
   exit /b 1
 )
 java %JAVA_OPTS% -jar server.jar %*

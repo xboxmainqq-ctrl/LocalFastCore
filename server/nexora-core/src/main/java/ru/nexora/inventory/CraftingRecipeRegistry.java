@@ -127,6 +127,7 @@ public final class CraftingRecipeRegistry {
         addWoodFamilyRecipes(recipes);
         addWoodDecorationRecipes(recipes);
         addWoodUtilityRecipes(recipes);
+        addProgressionRecipes(recipes);
     }
 
 
@@ -240,6 +241,50 @@ public final class CraftingRecipeRegistry {
                     List.of("PPP", "PDP", "PPP"), Map.of('P', planks, 'D', "minecraft:diamond"),
                     new ItemStack("minecraft:jukebox", 1, 64)));
         }
+    }
+
+    /** Common utility stations and progression blocks using the Bedrock 1.26 item palette. */
+    private static void addProgressionRecipes(List<CraftingRecipe> recipes) {
+        recipes.add(CraftingRecipe.shaped("minecraft:bookshelf",
+                List.of("PPP", "BBB", "PPP"),
+                Map.of('P', "minecraft:oak_planks", 'B', "minecraft:book"),
+                new ItemStack("minecraft:bookshelf", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:lectern",
+                List.of("SSS", " B ", " S "),
+                Map.of('S', "minecraft:oak_slab", 'B', "minecraft:bookshelf"),
+                new ItemStack("minecraft:lectern", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:grindstone",
+                List.of("SLS", "P P"),
+                Map.of('S', "minecraft:stick", 'L', "minecraft:stone_slab", 'P', "minecraft:oak_planks"),
+                new ItemStack("minecraft:grindstone", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:smithing_table",
+                List.of("II", "PP", "PP"),
+                Map.of('I', "minecraft:iron_ingot", 'P', "minecraft:oak_planks"),
+                new ItemStack("minecraft:smithing_table", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:campfire",
+                List.of(" S ", "SCS", "LLL"),
+                Map.of('S', "minecraft:stick", 'C', "minecraft:coal", 'L', "minecraft:oak_log"),
+                new ItemStack("minecraft:campfire", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:lantern",
+                List.of("NNN", "NTN", "NNN"),
+                Map.of('N', "minecraft:iron_nugget", 'T', "minecraft:torch"),
+                new ItemStack("minecraft:lantern", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:stonecutter",
+                List.of(" I ", "SSS"),
+                Map.of('I', "minecraft:iron_ingot", 'S', "minecraft:stone"),
+                new ItemStack("minecraft:stonecutter", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:anvil",
+                List.of("BBB", " I ", " I "),
+                Map.of('B', "minecraft:iron_block", 'I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:anvil", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:brewing_stand",
+                List.of(" B ", "CCC"),
+                Map.of('B', "minecraft:blaze_rod", 'C', "minecraft:cobblestone"),
+                new ItemStack("minecraft:brewing_stand", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:enchanting_table",
+                List.of(" B ", "DOD", "OOO"),
+                Map.of('B', "minecraft:book", 'D', "minecraft:diamond", 'O', "minecraft:obsidian"),
+                new ItemStack("minecraft:enchanting_table", 1, 64)));
     }
 
     private static void addWoodenToolAlternatives(List<CraftingRecipe> recipes, String wood, String planks) {

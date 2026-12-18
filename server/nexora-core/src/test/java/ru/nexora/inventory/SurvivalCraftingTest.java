@@ -358,4 +358,4 @@ class SurvivalCraftingTest {
         }
     }
 
-}\n
+}

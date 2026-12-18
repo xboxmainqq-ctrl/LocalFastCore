@@ -132,6 +132,7 @@ public final class CraftingRecipeRegistry {
         addColorDecorationRecipes(recipes);
         addAdvancedUtilityRecipes(recipes);
         addFoodAndGoldenRecipes(recipes);
+        addFarmingAndStorageRecipes(recipes);
     }
 
 
@@ -621,6 +622,26 @@ public final class CraftingRecipeRegistry {
     /** Color variants use only concrete item identifiers present in Bedrock 1.26.60. */
     /** Additional portable utility, fireworks, and turtle progression recipes. */
     /** Food, farming products and golden consumables for the survival progression. */
+    /** Reversible resource and farming recipes for common survival materials. */
+    private static void addFarmingAndStorageRecipes(List<CraftingRecipe> recipes) {
+        recipes.add(new CraftingRecipe("minecraft:pumpkin_seeds",
+                Map.of("minecraft:pumpkin", 1), new ItemStack("minecraft:pumpkin_seeds", 4, 64)));
+        recipes.add(new CraftingRecipe("minecraft:melon_seeds",
+                Map.of("minecraft:melon_slice", 1), new ItemStack("minecraft:melon_seeds", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:wheat_from_hay_block",
+                Map.of("minecraft:hay_block", 1), new ItemStack("minecraft:wheat", 9, 64)));
+        recipes.add(new CraftingRecipe("minecraft:nether_wart_from_block",
+                Map.of("minecraft:nether_wart_block", 1), new ItemStack("minecraft:nether_wart", 9, 64)));
+        recipes.add(new CraftingRecipe("minecraft:clay_balls_from_clay",
+                Map.of("minecraft:clay", 1), new ItemStack("minecraft:clay_ball", 4, 64)));
+        recipes.add(new CraftingRecipe("minecraft:dried_kelp_from_block",
+                Map.of("minecraft:dried_kelp_block", 1), new ItemStack("minecraft:dried_kelp", 9, 64)));
+        recipes.add(new CraftingRecipe("minecraft:bone_meal_from_bone_block",
+                Map.of("minecraft:bone_block", 1), new ItemStack("minecraft:bone_meal", 9, 64)));
+        recipes.add(new CraftingRecipe("minecraft:honeycomb_from_block",
+                Map.of("minecraft:honeycomb_block", 1), new ItemStack("minecraft:honeycomb", 4, 64)));
+    }
+
     private static void addFoodAndGoldenRecipes(List<CraftingRecipe> recipes) {
         recipes.add(new CraftingRecipe("minecraft:sugar_from_sugar_cane",
                 Map.of("minecraft:sugar_cane", 1), new ItemStack("minecraft:sugar", 1, 64)));

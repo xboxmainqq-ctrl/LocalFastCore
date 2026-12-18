@@ -211,6 +211,35 @@ class SurvivalCraftingTest {
     }
 
     @Test
+    void explorationTransportAndRedstoneRecipesUseVanillaIngredients() {
+        assertEquals(Map.of("minecraft:sugar_cane", 3), recipes.find("minecraft:paper").ingredients());
+        assertEquals(3, recipes.find("minecraft:paper").result().count());
+        assertEquals(Map.of("minecraft:paper", 3, "minecraft:leather", 1),
+                recipes.find("minecraft:book").ingredients());
+        assertEquals(Map.of("minecraft:iron_ingot", 4, "minecraft:redstone", 1),
+                recipes.find("minecraft:compass").ingredients());
+        assertEquals(Map.of("minecraft:paper", 8, "minecraft:compass", 1),
+                recipes.find("minecraft:empty_map").ingredients());
+        assertEquals(16, recipes.find("minecraft:rail").result().count());
+        assertEquals(6, recipes.find("minecraft:golden_rail").result().count());
+        assertEquals(Map.of("minecraft:iron_ingot", 5, "minecraft:chest", 1),
+                recipes.find("minecraft:hopper").ingredients());
+        assertEquals(Map.of("minecraft:oak_planks", 3, "minecraft:cobblestone", 4,
+                        "minecraft:iron_ingot", 1, "minecraft:redstone", 1),
+                recipes.find("minecraft:piston").ingredients());
+        assertEquals(Map.of("minecraft:redstone_torch", 2, "minecraft:redstone", 1,
+                        "minecraft:stone", 3), recipes.find("minecraft:repeater").ingredients());
+        assertEquals(Map.of("minecraft:redstone_torch", 3, "minecraft:quartz", 1,
+                        "minecraft:stone", 3), recipes.find("minecraft:comparator").ingredients());
+        assertEquals(Map.of("minecraft:gunpowder", 5, "minecraft:sand", 4),
+                recipes.find("minecraft:tnt").ingredients());
+        assertEquals(Map.of("minecraft:cobblestone", 7, "minecraft:bow", 1,
+                        "minecraft:redstone", 1), recipes.find("minecraft:dispenser").ingredients());
+        assertEquals(Map.of("minecraft:chest", 1, "minecraft:tripwire_hook", 1),
+                recipes.find("minecraft:trapped_chest").ingredients());
+    }
+
+    @Test
     void alternateWoodToolRecipeUsesWoodenToolOutputNotRecipeIdentifier() {
         CraftingRecipe recipe = recipes.find("minecraft:wooden_pickaxe_from_spruce");
         assertNotNull(recipe);

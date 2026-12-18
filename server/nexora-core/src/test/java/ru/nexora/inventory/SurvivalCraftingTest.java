@@ -334,7 +334,7 @@ class SurvivalCraftingTest {
 
         assertEquals(Map.of("minecraft:quartz", 4),
                 recipes.find("minecraft:quartz_block").ingredients());
-        assertEquals(Map.of("minecraft:prismarine_shard", 4),
+        assertEquals(Map.of("minecraft:prismarine_shard", 9),
                 recipes.find("minecraft:prismarine_bricks").ingredients());
         assertEquals(Map.of("minecraft:prismarine_shard", 4,
                         "minecraft:prismarine_crystals", 5),

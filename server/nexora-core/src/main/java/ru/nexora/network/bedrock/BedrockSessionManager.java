@@ -7231,7 +7231,7 @@ public final class BedrockSessionManager implements NetherNetDataChannelListener
             if (pending == null || pending.centerX() != centerX || pending.centerZ() != centerZ
                     || pending.radius() != state.chunkViewRadius) {
                 chunkStreamingBudget.yield(networkId, nanoTime.getAsLong());
-                state.chunkStreamingQueue = new ChunkStreamingQueue(centerX, centerZ, state.chunkViewRadius);
+                state.chunkStreamingQueue = new ChunkStreamingQueue(centerX, centerZ, state.chunkViewRadius, state.yaw);
                 state.pendingChunkLoads.clear();
             }
             processChunkStreaming(networkId, state);

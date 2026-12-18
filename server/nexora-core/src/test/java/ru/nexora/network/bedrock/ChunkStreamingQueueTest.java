@@ -67,6 +67,42 @@ class ChunkStreamingQueueTest {
     }
 
     @Test
+    void facingDirectionPrioritizesForwardChunksAfterTheCenter() {
+        // Bedrock yaw 0 faces +Z.
+        ChunkStreamingQueue queue = new ChunkStreamingQueue(0, 0, 2, 0f);
+        List<Long> first = queue.nextBatch(5);
+
+        assertEquals(ChunkStreamingQueue.chunkKey(0, 0), first.get(0));
+        assertEquals(ChunkStreamingQueue.chunkKey(0, 1), first.get(1));
+        assertEquals(ChunkStreamingQueue.chunkKey(0, 2), first.get(2));
+        assertTrue(first.contains(ChunkStreamingQueue.chunkKey(-1, 0))
+                || first.contains(ChunkStreamingQueue.chunkKey(1, 0)));
+    }
+
+    @Test
+    void changingYawChangesTheOrderButNotTheDesiredChunkSet() {
+        ChunkStreamingQueue north = new ChunkStreamingQueue(3, -2, 2, 0f);
+        ChunkStreamingQueue west = new ChunkStreamingQueue(3, -2, 2, 90f);
+
+        assertNotEquals(north.peekBatch(9), west.peekBatch(9));
+        assertEquals(north.desiredChunkKeys(), west.desiredChunkKeys());
+        assertEquals(25, north.remaining());
+        assertEquals(25, west.remaining());
+    }
+
+    @Test
+    void nonFiniteYawKeepsLegacyRingOrder() {
+        ChunkStreamingQueue queue = new ChunkStreamingQueue(10, -4, 2, Float.NaN);
+        List<Long> first = queue.nextBatch(4);
+        assertEquals(List.of(
+                ChunkStreamingQueue.chunkKey(10, -4),
+                ChunkStreamingQueue.chunkKey(9, -5),
+                ChunkStreamingQueue.chunkKey(10, -5),
+                ChunkStreamingQueue.chunkKey(11, -5)
+        ), first);
+    }
+
+    @Test
     void rejectsInvalidRadiusBudgetAndAdvanceCount() {
         assertThrows(IllegalArgumentException.class, () -> new ChunkStreamingQueue(0, 0, 33));
         ChunkStreamingQueue queue = new ChunkStreamingQueue(0, 0, 0);

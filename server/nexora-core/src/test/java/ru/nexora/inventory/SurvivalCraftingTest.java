@@ -486,4 +486,25 @@ class SurvivalCraftingTest {
                 recipes.find("minecraft:glistering_melon_slice").ingredients());
     }
 
+    @Test
+    void farmingSeedsAndCompressedResourcesCanBeRecovered() {
+        assertEquals(Map.of("minecraft:pumpkin", 1),
+                recipes.find("minecraft:pumpkin_seeds").ingredients());
+        assertEquals(4, recipes.find("minecraft:pumpkin_seeds").result().count());
+        assertEquals(Map.of("minecraft:melon_slice", 1),
+                recipes.find("minecraft:melon_seeds").ingredients());
+        assertEquals(Map.of("minecraft:hay_block", 1),
+                recipes.find("minecraft:wheat_from_hay_block").ingredients());
+        assertEquals(9, recipes.find("minecraft:wheat_from_hay_block").result().count());
+        assertEquals(Map.of("minecraft:nether_wart_block", 1),
+                recipes.find("minecraft:nether_wart_from_block").ingredients());
+        assertEquals(9, recipes.find("minecraft:nether_wart_from_block").result().count());
+        assertEquals(Map.of("minecraft:clay", 1),
+                recipes.find("minecraft:clay_balls_from_clay").ingredients());
+        assertEquals(4, recipes.find("minecraft:clay_balls_from_clay").result().count());
+        assertEquals(9, recipes.find("minecraft:dried_kelp_from_block").result().count());
+        assertEquals(9, recipes.find("minecraft:bone_meal_from_bone_block").result().count());
+        assertEquals(4, recipes.find("minecraft:honeycomb_from_block").result().count());
+    }
+
 }

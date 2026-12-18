@@ -464,8 +464,8 @@ public final class CraftingRecipeRegistry {
     private static void addResourceAndCopperRecipes(List<CraftingRecipe> recipes) {
         recipes.add(new CraftingRecipe("minecraft:white_wool_from_string",
                 Map.of("minecraft:string", 4), new ItemStack("minecraft:white_wool", 1, 64)));
-        recipes.add(new CraftingRecipe("minecraft:carpet_from_wool",
-                Map.of("minecraft:white_wool", 2), new ItemStack("minecraft:carpet", 3, 64)));
+        recipes.add(new CraftingRecipe("minecraft:white_carpet_from_wool",
+                Map.of("minecraft:white_wool", 2), new ItemStack("minecraft:white_carpet", 3, 64)));
         recipes.add(new CraftingRecipe("minecraft:honeycomb_block",
                 Map.of("minecraft:honeycomb", 4), new ItemStack("minecraft:honeycomb_block", 1, 64)));
         recipes.add(new CraftingRecipe("minecraft:blaze_powder",

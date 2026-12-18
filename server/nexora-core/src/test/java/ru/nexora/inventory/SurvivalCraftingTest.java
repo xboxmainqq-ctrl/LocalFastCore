@@ -360,6 +360,26 @@ class SurvivalCraftingTest {
 
 
     @Test
+    void advancedUtilityFireworkAndTurtleRecipesUseVerifiedItems() {
+        assertEquals(Map.of("minecraft:book", 1, "minecraft:feather", 1, "minecraft:ink_sac", 1),
+                recipes.find("minecraft:writable_book").ingredients());
+        CraftingRecipe endRod = recipes.find("minecraft:end_rod");
+        assertEquals(Map.of("minecraft:blaze_rod", 1, "minecraft:popped_chorus_fruit", 1),
+                endRod.ingredients());
+        assertEquals(4, endRod.result().count());
+        assertEquals(Map.of("minecraft:turtle_scute", 5),
+                recipes.find("minecraft:turtle_helmet").ingredients());
+        assertEquals(Map.of("minecraft:gunpowder", 1, "minecraft:white_dye", 1),
+                recipes.find("minecraft:firework_star_from_white_dye").ingredients());
+        assertEquals("minecraft:firework_star",
+                recipes.find("minecraft:firework_star_from_magenta_dye").result().itemId());
+        for (String color : new String[] {"white", "orange", "magenta", "light_blue", "yellow", "lime",
+                "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"}) {
+            assertNotNull(recipes.find("minecraft:firework_star_from_" + color + "_dye"), color);
+        }
+    }
+
+    @Test
     void naturalDyeSourcesAndColorMixingRecipesAreRegistered() {
         assertEquals(Map.of("minecraft:bone", 1),
                 recipes.find("minecraft:bone_meal_from_bone").ingredients());

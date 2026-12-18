@@ -175,11 +175,20 @@ public final class CraftingRecipeRegistry {
     }
 
     private static void addWoodenToolAlternatives(List<CraftingRecipe> recipes, String wood, String planks) {
-        addTool(recipes, "wooden_pickaxe_from_" + wood, List.of("MMM", " S ", " S "), planks);
-        addTool(recipes, "wooden_axe_from_" + wood, List.of("MM", "MS", " S"), planks);
-        addTool(recipes, "wooden_shovel_from_" + wood, List.of("M", "S", "S"), planks);
-        addTool(recipes, "wooden_hoe_from_" + wood, List.of("MM", " S", " S"), planks);
-        addTool(recipes, "wooden_sword_from_" + wood, List.of("M", "M", "S"), planks);
+        addWoodenTool(recipes, "pickaxe", wood, List.of("MMM", " S ", " S "), planks);
+        addWoodenTool(recipes, "axe", wood, List.of("MM", "MS", " S"), planks);
+        addWoodenTool(recipes, "shovel", wood, List.of("M", "S", "S"), planks);
+        addWoodenTool(recipes, "hoe", wood, List.of("MM", " S", " S"), planks);
+        addWoodenTool(recipes, "sword", wood, List.of("M", "M", "S"), planks);
+    }
+
+    private static void addWoodenTool(
+            List<CraftingRecipe> recipes, String tool, String wood, List<String> pattern, String planks
+    ) {
+        String resultId = "minecraft:wooden_" + tool;
+        recipes.add(CraftingRecipe.shaped("minecraft:wooden_" + tool + "_from_" + wood,
+                pattern, Map.of('M', planks, 'S', "minecraft:stick"),
+                new ItemStack(resultId, 1, 1)));
     }
 
     private static void addTool(List<CraftingRecipe> recipes, String name, List<String> pattern, String material) {

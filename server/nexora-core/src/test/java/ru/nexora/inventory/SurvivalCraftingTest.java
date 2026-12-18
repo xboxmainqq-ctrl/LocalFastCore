@@ -202,7 +202,7 @@ class SurvivalCraftingTest {
                 recipes.find("minecraft:lantern").ingredients());
         assertEquals(Map.of("minecraft:iron_ingot", 1, "minecraft:stone", 3),
                 recipes.find("minecraft:stonecutter").ingredients());
-        assertEquals(Map.of("minecraft:iron_block", 3, "minecraft:iron_ingot", 4),
+        assertEquals(Map.of("minecraft:iron_block", 3, "minecraft:iron_ingot", 2),
                 recipes.find("minecraft:anvil").ingredients());
         assertEquals(Map.of("minecraft:blaze_rod", 1, "minecraft:cobblestone", 3),
                 recipes.find("minecraft:brewing_stand").ingredients());

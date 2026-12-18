@@ -285,7 +285,7 @@ class SurvivalCraftingTest {
     void resourceCompressionAlchemyCopperAndEndgameRecipesAreRegistered() {
         assertEquals(Map.of("minecraft:string", 4),
                 recipes.find("minecraft:white_wool_from_string").ingredients());
-        assertEquals(3, recipes.find("minecraft:carpet_from_wool").result().count());
+        assertEquals(3, recipes.find("minecraft:white_carpet_from_wool").result().count());
         assertEquals(Map.of("minecraft:honeycomb", 4),
                 recipes.find("minecraft:honeycomb_block").ingredients());
         assertEquals(Map.of("minecraft:blaze_rod", 1),

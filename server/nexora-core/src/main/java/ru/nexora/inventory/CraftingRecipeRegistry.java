@@ -255,7 +255,7 @@ public final class CraftingRecipeRegistry {
                 new ItemStack("minecraft:lectern", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:grindstone",
                 List.of("SLS", "P P"),
-                Map.of('S', "minecraft:stick", 'L', "minecraft:stone_slab", 'P', "minecraft:oak_planks"),
+                Map.of('S', "minecraft:stick", 'L', "minecraft:stone_block_slab", 'P', "minecraft:oak_planks"),
                 new ItemStack("minecraft:grindstone", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:smithing_table",
                 List.of("II", "PP", "PP"),

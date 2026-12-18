@@ -236,9 +236,6 @@ public final class CraftingRecipeRegistry {
             recipes.add(CraftingRecipe.shaped("minecraft:loom" + suffix,
                     List.of("SS", "PP"), Map.of('S', "minecraft:string", 'P', planks),
                     new ItemStack("minecraft:loom", 1, 64)));
-            recipes.add(CraftingRecipe.shaped("minecraft:note_block" + suffix,
-                    List.of("PPP", "PRP", "PPP"), Map.of('P', planks, 'R', "minecraft:redstone"),
-                    new ItemStack("minecraft:note_block", 1, 64)));
             recipes.add(CraftingRecipe.shaped("minecraft:jukebox" + suffix,
                     List.of("PPP", "PDP", "PPP"), Map.of('P', planks, 'D', "minecraft:diamond"),
                     new ItemStack("minecraft:jukebox", 1, 64)));

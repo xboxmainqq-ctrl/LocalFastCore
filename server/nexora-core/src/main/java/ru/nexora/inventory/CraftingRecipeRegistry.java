@@ -124,6 +124,62 @@ public final class CraftingRecipeRegistry {
                 Map.of('S', "minecraft:stick"), new ItemStack("minecraft:ladder", 3, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:bow", List.of(" TS", "T S", " TS"),
                 Map.of('T', "minecraft:stick", 'S', "minecraft:string"), new ItemStack("minecraft:bow", 1, 1)));
+        addWoodFamilyRecipes(recipes);
+    }
+
+
+    /**
+     * Registers the survival wood-family recipes using Bedrock's concrete item identifiers.
+     * Each family gets its own recipe ID so the client can distinguish otherwise identical layouts.
+     */
+    private static void addWoodFamilyRecipes(List<CraftingRecipe> recipes) {
+        String[] families = {
+                "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+                "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"
+        };
+        for (String wood : families) {
+            String planks = "minecraft:" + wood + "_planks";
+            if (!wood.equals("oak")) {
+                recipes.add(new CraftingRecipe("minecraft:" + wood + "_planks_from_log",
+                        Map.of("minecraft:" + (wood.equals("crimson") || wood.equals("warped")
+                                ? wood + "_stem" : wood + "_log"), 1),
+                        new ItemStack(planks, 4, 64)));
+                recipes.add(CraftingRecipe.shaped("minecraft:sticks_from_" + wood + "_planks",
+                        List.of("P", "P"), Map.of('P', planks), new ItemStack("minecraft:stick", 4, 64)));
+                recipes.add(CraftingRecipe.shaped("minecraft:crafting_table_from_" + wood + "_planks",
+                        List.of("PP", "PP"), Map.of('P', planks),
+                        new ItemStack("minecraft:crafting_table", 1, 64)));
+                recipes.add(CraftingRecipe.shaped("minecraft:chest_from_" + wood + "_planks",
+                        List.of("PPP", "P P", "PPP"), Map.of('P', planks),
+                        new ItemStack("minecraft:chest", 1, 64)));
+                addWoodenToolAlternatives(recipes, wood, planks);
+            }
+            if (wood.equals("bamboo")) {
+                recipes.add(CraftingRecipe.shaped("minecraft:bamboo_raft",
+                        List.of("P P", "PPP"), Map.of('P', planks),
+                        new ItemStack("minecraft:bamboo_raft", 1, 1)));
+            } else if (!wood.equals("crimson") && !wood.equals("warped")) {
+                recipes.add(CraftingRecipe.shaped("minecraft:" + wood + "_boat",
+                        List.of("P P", "PPP"), Map.of('P', planks),
+                        new ItemStack("minecraft:" + wood + "_boat", 1, 1)));
+            }
+            if (!wood.equals("oak")) {
+                recipes.add(CraftingRecipe.shaped("minecraft:" + wood + "_door",
+                        List.of("PP", "PP", "PP"), Map.of('P', planks),
+                        new ItemStack("minecraft:" + wood + "_door", 3, 64)));
+                recipes.add(CraftingRecipe.shaped("minecraft:" + wood + "_trapdoor",
+                        List.of("PPP", "PPP"), Map.of('P', planks),
+                        new ItemStack("minecraft:" + wood + "_trapdoor", 2, 64)));
+            }
+        }
+    }
+
+    private static void addWoodenToolAlternatives(List<CraftingRecipe> recipes, String wood, String planks) {
+        addTool(recipes, "wooden_pickaxe_from_" + wood, List.of("MMM", " S ", " S "), planks);
+        addTool(recipes, "wooden_axe_from_" + wood, List.of("MM", "MS", " S"), planks);
+        addTool(recipes, "wooden_shovel_from_" + wood, List.of("M", "S", "S"), planks);
+        addTool(recipes, "wooden_hoe_from_" + wood, List.of("MM", " S", " S"), planks);
+        addTool(recipes, "wooden_sword_from_" + wood, List.of("M", "M", "S"), planks);
     }
 
     private static void addTool(List<CraftingRecipe> recipes, String name, List<String> pattern, String material) {

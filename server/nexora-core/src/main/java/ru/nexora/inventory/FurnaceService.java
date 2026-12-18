@@ -35,7 +35,7 @@ public final class FurnaceService {
         }
     }
 
-    private enum RecipeGroup { ALL, METALS, FOOD }
+    private enum RecipeGroup { ALL, GENERAL, METALS, FOOD }
 
     private static final Map<String, SmeltingRecipe> RECIPES = recipes();
     private static final Map<String, Integer> FUELS = Map.of(
@@ -236,7 +236,7 @@ public final class FurnaceService {
         addRecipe(recipes, "minecraft:cod", "minecraft:cooked_cod", RecipeGroup.FOOD, 350);
         addRecipe(recipes, "minecraft:rabbit", "minecraft:cooked_rabbit", RecipeGroup.FOOD, 350);
         addRecipe(recipes, "minecraft:mutton", "minecraft:cooked_mutton", RecipeGroup.FOOD, 350);
-        addRecipe(recipes, "minecraft:sand", "minecraft:glass", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:sand", "minecraft:glass", RecipeGroup.GENERAL, 100);
         addRecipe(recipes, "minecraft:cobblestone", "minecraft:stone", RecipeGroup.ALL, 100);
         addRecipe(recipes, "minecraft:stone", "minecraft:smooth_stone", RecipeGroup.ALL, 100);
         addRecipe(recipes, "minecraft:clay_ball", "minecraft:brick", RecipeGroup.ALL, 300);

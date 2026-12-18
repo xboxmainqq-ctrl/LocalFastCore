@@ -661,11 +661,8 @@ public final class CraftingRecipeRegistry {
 
         // Stone-family building variants share the same vanilla stair, slab and wall layouts.
         addStoneShapeVariants(recipes, "granite");
-        addStoneShapeVariants(recipes, "polished_granite");
         addStoneShapeVariants(recipes, "diorite");
-        addStoneShapeVariants(recipes, "polished_diorite");
         addStoneShapeVariants(recipes, "andesite");
-        addStoneShapeVariants(recipes, "polished_andesite");
         addStoneShapeVariants(recipes, "mossy_stone_brick");
         recipes.add(CraftingRecipe.shaped("minecraft:mossy_cobblestone_wall",
                 List.of("BBB", "BBB"), Map.of('B', "minecraft:mossy_cobblestone"),

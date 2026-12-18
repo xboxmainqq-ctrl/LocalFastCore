@@ -406,6 +406,59 @@ public final class CraftingRecipeRegistry {
                 List.of("C", "T"),
                 Map.of('C', "minecraft:chest", 'T', "minecraft:tripwire_hook"),
                 new ItemStack("minecraft:trapped_chest", 1, 64)));
+
+        // Minecart progression and portable transport.
+        recipes.add(CraftingRecipe.shaped("minecraft:minecart",
+                List.of("I I", "III"), Map.of('I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:minecart", 1, 1)));
+        recipes.add(new CraftingRecipe("minecraft:chest_minecart",
+                Map.of("minecraft:minecart", 1, "minecraft:chest", 1),
+                new ItemStack("minecraft:chest_minecart", 1, 1)));
+        recipes.add(new CraftingRecipe("minecraft:tnt_minecart",
+                Map.of("minecraft:minecart", 1, "minecraft:tnt", 1),
+                new ItemStack("minecraft:tnt_minecart", 1, 1)));
+        recipes.add(new CraftingRecipe("minecraft:hopper_minecart",
+                Map.of("minecraft:minecart", 1, "minecraft:hopper", 1),
+                new ItemStack("minecraft:hopper_minecart", 1, 1)));
+
+        // Ranged equipment, ammunition and construction utility.
+        recipes.add(CraftingRecipe.shaped("minecraft:shield",
+                List.of("PPP", "PIP", " P "),
+                Map.of('P', "minecraft:oak_planks", 'I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:shield", 1, 1)));
+        recipes.add(CraftingRecipe.shaped("minecraft:crossbow",
+                List.of(" TS", "SHS", " I "),
+                Map.of('T', "minecraft:string", 'S', "minecraft:stick",
+                        'H', "minecraft:tripwire_hook", 'I', "minecraft:iron_ingot"),
+                new ItemStack("minecraft:crossbow", 1, 1)));
+        recipes.add(CraftingRecipe.shaped("minecraft:arrow",
+                List.of("F", "S", "T"),
+                Map.of('F', "minecraft:flint", 'S', "minecraft:stick", 'T', "minecraft:feather"),
+                new ItemStack("minecraft:arrow", 4, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:firework_rocket",
+                List.of("G", "P"),
+                Map.of('G', "minecraft:gunpowder", 'P', "minecraft:paper"),
+                new ItemStack("minecraft:firework_rocket", 3, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:scaffolding",
+                List.of("BSB", "B B", "B B"),
+                Map.of('B', "minecraft:bamboo", 'S', "minecraft:string"),
+                new ItemStack("minecraft:scaffolding", 6, 64)));
+
+        // Late-game utility and decorative blocks.
+        recipes.add(CraftingRecipe.shaped("minecraft:ender_chest",
+                List.of("OOO", "OEO", "OOO"),
+                Map.of('O', "minecraft:obsidian", 'E', "minecraft:eye_of_ender"),
+                new ItemStack("minecraft:ender_chest", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:end_crystal",
+                List.of("GGG", "GEG", "GTG"),
+                Map.of('G', "minecraft:glass", 'E', "minecraft:eye_of_ender",
+                        'T', "minecraft:ghast_tear"),
+                new ItemStack("minecraft:end_crystal", 1, 64)));
+        recipes.add(CraftingRecipe.shaped("minecraft:beacon",
+                List.of("GGG", "GNG", "OOO"),
+                Map.of('G', "minecraft:glass", 'N', "minecraft:nether_star",
+                        'O', "minecraft:obsidian"),
+                new ItemStack("minecraft:beacon", 1, 64)));
     }
 
     private static void addWoodenToolAlternatives(List<CraftingRecipe> recipes, String wood, String planks) {

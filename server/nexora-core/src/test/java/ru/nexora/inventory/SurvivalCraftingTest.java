@@ -534,6 +534,19 @@ class SurvivalCraftingTest {
         assertEquals(6, recipes.find("minecraft:purpur_slab").result().count());
         assertEquals(Map.of("minecraft:purpur_slab", 2),
                 recipes.find("minecraft:purpur_pillar").ingredients());
+
+        for (String material : new String[] {"granite", "polished_granite", "diorite",
+                "polished_diorite", "andesite", "polished_andesite", "mossy_stone_brick"}) {
+            assertEquals(4, recipes.find("minecraft:" + material + "_stairs").result().count(),
+                    material + " stairs");
+            assertEquals(6, recipes.find("minecraft:" + material + "_slab").result().count(),
+                    material + " slab");
+            assertEquals(6, recipes.find("minecraft:" + material + "_wall").result().count(),
+                    material + " wall");
+        }
+        assertEquals(Map.of("minecraft:mossy_cobblestone", 6),
+                recipes.find("minecraft:mossy_cobblestone_wall").ingredients());
+        assertEquals(6, recipes.find("minecraft:mossy_cobblestone_wall").result().count());
     }
 
 }

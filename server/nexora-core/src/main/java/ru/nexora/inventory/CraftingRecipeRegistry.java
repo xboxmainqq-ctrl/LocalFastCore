@@ -533,7 +533,7 @@ public final class CraftingRecipeRegistry {
         recipes.add(new CraftingRecipe("minecraft:prismarine",
                 Map.of("minecraft:prismarine_shard", 4), new ItemStack("minecraft:prismarine", 1, 64)));
         recipes.add(new CraftingRecipe("minecraft:prismarine_bricks",
-                Map.of("minecraft:prismarine_shard", 4), new ItemStack("minecraft:prismarine_bricks", 1, 64)));
+                Map.of("minecraft:prismarine_shard", 9), new ItemStack("minecraft:prismarine_bricks", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:sea_lantern",
                 List.of("PCP", "CCC", "PCP"),
                 Map.of('P', "minecraft:prismarine_shard", 'C', "minecraft:prismarine_crystals"),
@@ -543,7 +543,7 @@ public final class CraftingRecipeRegistry {
                 Map.of('A', "minecraft:amethyst_shard", 'G', "minecraft:glass"),
                 new ItemStack("minecraft:tinted_glass", 2, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:respawn_anchor",
-                List.of("GGG", "CCC", "GGG"),
+                List.of("CGC", "CGC", "CGC"),
                 Map.of('G', "minecraft:glowstone", 'C', "minecraft:crying_obsidian"),
                 new ItemStack("minecraft:respawn_anchor", 1, 64)));
         recipes.add(CraftingRecipe.shaped("minecraft:conduit",

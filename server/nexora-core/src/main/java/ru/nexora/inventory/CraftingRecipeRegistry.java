@@ -573,6 +573,12 @@ public final class CraftingRecipeRegistry {
         String[] colors = {"white", "orange", "magenta", "light_blue", "yellow", "lime",
                 "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown",
                 "green", "red", "black"};
+        recipes.add(CraftingRecipe.shaped("minecraft:candle",
+                List.of("S", "H"), Map.of('S', "minecraft:string", 'H', "minecraft:honeycomb"),
+                new ItemStack("minecraft:candle", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:shulker_box",
+                Map.of("minecraft:chest", 1, "minecraft:shulker_shell", 2),
+                new ItemStack("minecraft:undyed_shulker_box", 1, 1)));
         for (String color : colors) {
             String dye = "minecraft:" + color + "_dye";
             String wool = "minecraft:" + color + "_wool";
@@ -591,6 +597,15 @@ public final class CraftingRecipeRegistry {
                     Map.of(glass, 6), new ItemStack(pane, 16, 64)));
             recipes.add(new CraftingRecipe("minecraft:" + color + "_terracotta",
                     Map.of("minecraft:hardened_clay", 8, dye, 1), new ItemStack(terracotta, 8, 64)));
+            recipes.add(new CraftingRecipe("minecraft:" + color + "_concrete_powder",
+                    Map.of("minecraft:sand", 4, "minecraft:gravel", 4, dye, 1),
+                    new ItemStack("minecraft:" + color + "_concrete_powder", 8, 64)));
+            recipes.add(new CraftingRecipe("minecraft:" + color + "_candle",
+                    Map.of("minecraft:candle", 1, dye, 1),
+                    new ItemStack("minecraft:" + color + "_candle", 1, 64)));
+            recipes.add(new CraftingRecipe("minecraft:" + color + "_shulker_box",
+                    Map.of("minecraft:undyed_shulker_box", 1, dye, 1),
+                    new ItemStack("minecraft:" + color + "_shulker_box", 1, 1)));
         }
     }
 

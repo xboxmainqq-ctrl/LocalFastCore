@@ -25,6 +25,7 @@ public final class WorldChunkSaveService implements AutoCloseable {
     private static final int DEFAULT_QUEUE_CAPACITY = 128;
 
     private final WorldStorage storage;
+    private final SnapshotWriter snapshotWriter;
     private final ThreadPoolExecutor executor;
     private final ConcurrentMap<Long, SaveState> inFlight = new ConcurrentHashMap<>();
     private volatile boolean closed;
@@ -34,10 +35,16 @@ public final class WorldChunkSaveService implements AutoCloseable {
     }
 
     WorldChunkSaveService(WorldStorage storage, int workers, int queueCapacity) {
+        this(storage, workers, queueCapacity,
+                (x, z, sections) -> storage.saveChunkSnapshot(x, z, sections));
+    }
+
+    WorldChunkSaveService(WorldStorage storage, int workers, int queueCapacity, SnapshotWriter snapshotWriter) {
         if (workers < 1 || queueCapacity < 1) {
             throw new IllegalArgumentException("Chunk save workers and queue capacity must be positive");
         }
         this.storage = java.util.Objects.requireNonNull(storage, "storage");
+        this.snapshotWriter = java.util.Objects.requireNonNull(snapshotWriter, "snapshotWriter");
         AtomicInteger number = new AtomicInteger();
         ThreadFactory factory = task -> {
             Thread thread = new Thread(task, "nexora-chunk-save-" + number.incrementAndGet());
@@ -84,7 +91,7 @@ public final class WorldChunkSaveService implements AutoCloseable {
         try {
             while (true) {
                 WorldChunk.PersistenceSnapshot snapshot = state.chunk.persistenceSnapshot();
-                storage.saveChunkSnapshot(state.chunk.chunkX(), state.chunk.chunkZ(), snapshot.sectionsForStorage());
+                snapshotWriter.save(state.chunk.chunkX(), state.chunk.chunkZ(), snapshot.sectionsForStorage());
                 boolean complete;
                 synchronized (this) {
                     synchronized (state.chunk) {
@@ -172,6 +179,11 @@ public final class WorldChunkSaveService implements AutoCloseable {
         public void run() {
             persist(key, state);
         }
+    }
+
+    @FunctionalInterface
+    interface SnapshotWriter {
+        void save(int chunkX, int chunkZ, byte[][] sections) throws IOException;
     }
 
     private static final class SaveState {

@@ -126,6 +126,7 @@ public final class CraftingRecipeRegistry {
                 Map.of('T', "minecraft:stick", 'S', "minecraft:string"), new ItemStack("minecraft:bow", 1, 1)));
         addWoodFamilyRecipes(recipes);
         addWoodDecorationRecipes(recipes);
+        addWoodUtilityRecipes(recipes);
     }
 
 
@@ -207,6 +208,40 @@ public final class CraftingRecipeRegistry {
             recipes.add(CraftingRecipe.shaped(prefix + "sign",
                     List.of("PPP", "PPP", " S "), Map.of('P', planks, 'S', "minecraft:stick"),
                     new ItemStack(prefix + "sign", 3, 16)));
+        }
+    }
+
+    /** Utility workstations and storage recipes accept planks from every supported wood family. */
+    private static void addWoodUtilityRecipes(List<CraftingRecipe> recipes) {
+        String[] families = {
+                "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+                "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"
+        };
+        for (String wood : families) {
+            String planks = "minecraft:" + wood + "_planks";
+            String slab = "minecraft:" + wood + "_slab";
+            String suffix = "_from_" + wood + "_planks";
+            recipes.add(CraftingRecipe.shaped("minecraft:barrel" + suffix,
+                    List.of("PSP", "P P", "PSP"), Map.of('P', planks, 'S', slab),
+                    new ItemStack("minecraft:barrel", 1, 64)));
+            recipes.add(CraftingRecipe.shaped("minecraft:composter" + suffix,
+                    List.of("SSS", "S S", "S S"), Map.of('S', slab),
+                    new ItemStack("minecraft:composter", 1, 64)));
+            recipes.add(CraftingRecipe.shaped("minecraft:cartography_table" + suffix,
+                    List.of("PP", "PP", "HH"), Map.of('P', planks, 'H', "minecraft:paper"),
+                    new ItemStack("minecraft:cartography_table", 1, 64)));
+            recipes.add(CraftingRecipe.shaped("minecraft:fletching_table" + suffix,
+                    List.of("PP", "PP", "FF"), Map.of('P', planks, 'F', "minecraft:flint"),
+                    new ItemStack("minecraft:fletching_table", 1, 64)));
+            recipes.add(CraftingRecipe.shaped("minecraft:loom" + suffix,
+                    List.of("SS", "PP"), Map.of('S', "minecraft:string", 'P', planks),
+                    new ItemStack("minecraft:loom", 1, 64)));
+            recipes.add(CraftingRecipe.shaped("minecraft:note_block" + suffix,
+                    List.of("PPP", "PRP", "PPP"), Map.of('P', planks, 'R', "minecraft:redstone"),
+                    new ItemStack("minecraft:note_block", 1, 64)));
+            recipes.add(CraftingRecipe.shaped("minecraft:jukebox" + suffix,
+                    List.of("PPP", "PDP", "PPP"), Map.of('P', planks, 'D', "minecraft:diamond"),
+                    new ItemStack("minecraft:jukebox", 1, 64)));
         }
     }
 

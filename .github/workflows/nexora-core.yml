@@ -140,7 +140,16 @@ jobs:
           cp server/nexora-core/deploy/start.bat "$bundle/start.bat"
           chmod +x "$bundle/start.sh"
           (cd "$bundle" && zip -q -r ../nexora-install-bundle.zip .)
-          sha256sum server/nexora-core/target/nexora-install-bundle.zip
+          archive="server/nexora-core/target/nexora-install-bundle.zip"
+          unzip -t "$archive"
+          verification_dir="$(mktemp -d)"
+          unzip -q "$archive" -d "$verification_dir"
+          test -s "$verification_dir/server.jar"
+          test -s "$verification_dir/INSTALL.md"
+          test -x "$verification_dir/start.sh"
+          (cd "$verification_dir" && sha256sum -c server.jar.sha256)
+          rm -rf "$verification_dir"
+          sha256sum "$archive"
       - name: Upload installable server bundle
         if: success()
         uses: actions/upload-artifact@v4

@@ -117,3 +117,26 @@ jobs:
             server/nexora-core/target/server.jar.sig
           if-no-files-found: error
           retention-days: 7
+
+      - name: Assemble installable server bundle
+        if: success()
+        run: |
+          set -euo pipefail
+          bundle="server/nexora-core/target/install-bundle"
+          mkdir -p "$bundle"
+          cp server/nexora-core/target/server.jar "$bundle/server.jar"
+          cp server/nexora-core/target/server.jar.sha256 "$bundle/server.jar.sha256"
+          cp server/nexora-core/INSTALL.md "$bundle/INSTALL.md"
+          cp server/nexora-core/deploy/start.sh "$bundle/start.sh"
+          cp server/nexora-core/deploy/start.bat "$bundle/start.bat"
+          chmod +x "$bundle/start.sh"
+          (cd "$bundle" && zip -q -r ../nexora-install-bundle.zip .)
+          sha256sum server/nexora-core/target/nexora-install-bundle.zip
+      - name: Upload installable server bundle
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-install-bundle-${{ github.sha }}
+          path: server/nexora-core/target/nexora-install-bundle.zip
+          if-no-files-found: error
+          retention-days: 14

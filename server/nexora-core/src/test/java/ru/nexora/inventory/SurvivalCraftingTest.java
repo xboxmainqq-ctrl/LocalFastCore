@@ -237,6 +237,10 @@ class SurvivalCraftingTest {
                         "minecraft:redstone", 1), recipes.find("minecraft:dispenser").ingredients());
         assertEquals(Map.of("minecraft:chest", 1, "minecraft:tripwire_hook", 1),
                 recipes.find("minecraft:trapped_chest").ingredients());
+        assertEquals(Map.of("minecraft:string", 4, "minecraft:slime_ball", 1),
+                recipes.find("minecraft:lead").ingredients());
+        assertEquals(Map.of("minecraft:stick", 6, "minecraft:stone_block_slab", 1),
+                recipes.find("minecraft:armor_stand").ingredients());
     }
 
     @Test

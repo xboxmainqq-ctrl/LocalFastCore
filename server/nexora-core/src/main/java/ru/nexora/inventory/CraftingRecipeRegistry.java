@@ -487,6 +487,54 @@ public final class CraftingRecipeRegistry {
                 Map.of('G', "minecraft:gunpowder", 'C', "minecraft:coal", 'B', "minecraft:blaze_powder"),
                 new ItemStack("minecraft:fire_charge", 3, 64)));
 
+        // Natural dye sources and basic color mixing.
+        recipes.add(new CraftingRecipe("minecraft:bone_meal_from_bone",
+                Map.of("minecraft:bone", 1), new ItemStack("minecraft:bone_meal", 3, 64)));
+        recipes.add(new CraftingRecipe("minecraft:white_dye_from_bone_meal",
+                Map.of("minecraft:bone_meal", 1), new ItemStack("minecraft:white_dye", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:black_dye_from_ink_sac",
+                Map.of("minecraft:ink_sac", 1), new ItemStack("minecraft:black_dye", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:brown_dye_from_cocoa_beans",
+                Map.of("minecraft:cocoa_beans", 1), new ItemStack("minecraft:brown_dye", 1, 64)));
+        recipes.add(new CraftingRecipe("minecraft:blue_dye_from_lapis",
+                Map.of("minecraft:lapis_lazuli", 1), new ItemStack("minecraft:blue_dye", 1, 64)));
+        String[][] flowerDyes = {
+                {"poppy", "red_dye", "1"}, {"red_tulip", "red_dye", "1"},
+                {"orange_tulip", "orange_dye", "1"}, {"dandelion", "yellow_dye", "1"},
+                {"sunflower", "yellow_dye", "2"}, {"blue_orchid", "light_blue_dye", "1"},
+                {"allium", "magenta_dye", "1"}, {"lilac", "magenta_dye", "2"},
+                {"azure_bluet", "light_gray_dye", "1"}, {"oxeye_daisy", "light_gray_dye", "1"},
+                {"white_tulip", "light_gray_dye", "1"}, {"lily_of_the_valley", "white_dye", "1"},
+                {"pink_tulip", "pink_dye", "1"}, {"peony", "pink_dye", "2"},
+                {"cornflower", "blue_dye", "1"}, {"rose_bush", "red_dye", "2"}
+        };
+        for (String[] flower : flowerDyes) {
+            recipes.add(new CraftingRecipe("minecraft:" + flower[0] + "_to_" + flower[1],
+                    Map.of("minecraft:" + flower[0], 1),
+                    new ItemStack("minecraft:" + flower[1], Integer.parseInt(flower[2]), 64)));
+        }
+        recipes.add(new CraftingRecipe("minecraft:orange_dye_from_mixing",
+                Map.of("minecraft:red_dye", 1, "minecraft:yellow_dye", 1),
+                new ItemStack("minecraft:orange_dye", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:purple_dye_from_mixing",
+                Map.of("minecraft:red_dye", 1, "minecraft:blue_dye", 1),
+                new ItemStack("minecraft:purple_dye", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:cyan_dye_from_mixing",
+                Map.of("minecraft:blue_dye", 1, "minecraft:green_dye", 1),
+                new ItemStack("minecraft:cyan_dye", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:light_blue_dye_from_mixing",
+                Map.of("minecraft:blue_dye", 1, "minecraft:white_dye", 1),
+                new ItemStack("minecraft:light_blue_dye", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:lime_dye_from_mixing",
+                Map.of("minecraft:green_dye", 1, "minecraft:white_dye", 1),
+                new ItemStack("minecraft:lime_dye", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:pink_dye_from_mixing",
+                Map.of("minecraft:red_dye", 1, "minecraft:white_dye", 1),
+                new ItemStack("minecraft:pink_dye", 2, 64)));
+        recipes.add(new CraftingRecipe("minecraft:gray_dye_from_mixing",
+                Map.of("minecraft:black_dye", 1, "minecraft:white_dye", 1),
+                new ItemStack("minecraft:gray_dye", 2, 64)));
+
         // Compact resource blocks.
         addCompressionRecipe(recipes, "redstone_block", "redstone", 9);
         addCompressionRecipe(recipes, "coal_block", "coal", 9);

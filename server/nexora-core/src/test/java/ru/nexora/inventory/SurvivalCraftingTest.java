@@ -360,6 +360,31 @@ class SurvivalCraftingTest {
 
 
     @Test
+    void coloredConcreteCandlesAndShulkerBoxesHaveVerifiedRecipes() {
+        assertEquals(Map.of("minecraft:string", 1, "minecraft:honeycomb", 1),
+                recipes.find("minecraft:candle").ingredients());
+        assertEquals(Map.of("minecraft:chest", 1, "minecraft:shulker_shell", 2),
+                recipes.find("minecraft:shulker_box").ingredients());
+        assertEquals("minecraft:undyed_shulker_box", recipes.find("minecraft:shulker_box").result().itemId());
+
+        String[] colors = {"white", "orange", "magenta", "light_blue", "yellow", "lime",
+                "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown",
+                "green", "red", "black"};
+        for (String color : colors) {
+            String dye = "minecraft:" + color + "_dye";
+            CraftingRecipe powder = recipes.find("minecraft:" + color + "_concrete_powder");
+            assertEquals(Map.of("minecraft:sand", 4, "minecraft:gravel", 4, dye, 1),
+                    powder.ingredients());
+            assertEquals(8, powder.result().count());
+            assertEquals(Map.of("minecraft:candle", 1, dye, 1),
+                    recipes.find("minecraft:" + color + "_candle").ingredients());
+            CraftingRecipe shulker = recipes.find("minecraft:" + color + "_shulker_box");
+            assertEquals(Map.of("minecraft:undyed_shulker_box", 1, dye, 1), shulker.ingredients());
+            assertEquals("minecraft:" + color + "_shulker_box", shulker.result().itemId());
+        }
+    }
+
+    @Test
     void allDyeColorsHaveWoolCarpetGlassPaneAndTerracottaRecipes() {
         String[] colors = {"white", "orange", "magenta", "light_blue", "yellow", "lime",
                 "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown",

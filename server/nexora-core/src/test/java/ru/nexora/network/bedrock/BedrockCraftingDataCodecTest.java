@@ -19,7 +19,7 @@ class BedrockCraftingDataCodecTest {
         assertEquals(0x34, packet.packetId());
 
         Reader in = new Reader(packet.payload());
-        var shapedRecipes = recipes.recipes().stream().filter(CraftingRecipe::isShaped).toList();
+        var shapedRecipes = recipes.recipes().stream().filter(CraftingRecipe::isShaped).sorted(java.util.Comparator.comparing(CraftingRecipe::id)).toList();
         assertEquals(shapedRecipes.size(), in.varUInt());
         for (CraftingRecipe recipe : shapedRecipes) {
             assertEquals(recipe.id(), in.string());
@@ -41,7 +41,7 @@ class BedrockCraftingDataCodecTest {
             assertRecipeResultAndTail(in, recipe, items, recipes, true);
         }
 
-        var shapelessRecipes = recipes.recipes().stream().filter(r -> !r.isShaped()).toList();
+        var shapelessRecipes = recipes.recipes().stream().filter(r -> !r.isShaped()).sorted(java.util.Comparator.comparing(CraftingRecipe::id)).toList();
         assertEquals(shapelessRecipes.size(), in.varUInt());
         for (CraftingRecipe recipe : shapelessRecipes) {
             assertEquals(recipe.id(), in.string());

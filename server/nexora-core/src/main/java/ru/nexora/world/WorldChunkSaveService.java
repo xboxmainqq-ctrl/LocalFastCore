@@ -60,7 +60,14 @@ public final class WorldChunkSaveService implements AutoCloseable {
         if (!chunk.isDirty()) return CompletableFuture.completedFuture(null);
         long key = key(chunk.chunkX(), chunk.chunkZ());
         SaveState existing = inFlight.get(key);
-        if (existing != null) return existing.completion;
+        if (existing != null) {
+            if (existing.chunk != chunk) {
+                return CompletableFuture.failedFuture(new IllegalStateException(
+                        "A different WorldChunk instance is already being saved at "
+                                + chunk.chunkX() + "," + chunk.chunkZ()));
+            }
+            return existing.completion;
+        }
 
         SaveState state = new SaveState(chunk);
         inFlight.put(key, state);

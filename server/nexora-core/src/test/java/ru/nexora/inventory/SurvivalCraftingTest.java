@@ -507,4 +507,33 @@ class SurvivalCraftingTest {
         assertEquals(4, recipes.find("minecraft:honeycomb_from_block").result().count());
     }
 
+    @Test
+    void stoneMineralAndPurpurBuildingRecipesAreRegistered() {
+        assertEquals(Map.of("minecraft:stone", 4),
+                recipes.find("minecraft:stone_bricks").ingredients());
+        assertEquals(4, recipes.find("minecraft:stone_bricks").result().count());
+        assertEquals(Map.of("minecraft:stone_bricks", 1, "minecraft:vine", 1),
+                recipes.find("minecraft:mossy_stone_bricks").ingredients());
+        assertEquals(Map.of("minecraft:stone_brick_slab", 2),
+                recipes.find("minecraft:chiseled_stone_bricks").ingredients());
+        assertEquals(6, recipes.find("minecraft:stone_brick_slab").result().count());
+        assertEquals(6, recipes.find("minecraft:stone_brick_wall").result().count());
+        assertEquals(Map.of("minecraft:diorite", 1, "minecraft:quartz", 1),
+                recipes.find("minecraft:granite").ingredients());
+        assertEquals(Map.of("minecraft:granite", 4),
+                recipes.find("minecraft:polished_granite").ingredients());
+        assertEquals(Map.of("minecraft:cobblestone", 2, "minecraft:quartz", 2),
+                recipes.find("minecraft:diorite").ingredients());
+        assertEquals(Map.of("minecraft:diorite", 1, "minecraft:cobblestone", 1),
+                recipes.find("minecraft:andesite").ingredients());
+        assertEquals(Map.of("minecraft:quartz_block", 2),
+                recipes.find("minecraft:quartz_pillar").ingredients());
+        assertEquals(Map.of("minecraft:popped_chorus_fruit", 4),
+                recipes.find("minecraft:purpur_block").ingredients());
+        assertEquals(4, recipes.find("minecraft:purpur_block").result().count());
+        assertEquals(6, recipes.find("minecraft:purpur_slab").result().count());
+        assertEquals(Map.of("minecraft:purpur_slab", 2),
+                recipes.find("minecraft:purpur_pillar").ingredients());
+    }
+
 }

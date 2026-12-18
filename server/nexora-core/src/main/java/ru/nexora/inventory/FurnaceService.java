@@ -35,16 +35,51 @@ public final class FurnaceService {
         }
     }
 
-    private enum RecipeGroup { ALL, METALS, FOOD }
+    private enum RecipeGroup { ALL, GENERAL, METALS, FOOD }
 
     private static final Map<String, SmeltingRecipe> RECIPES = recipes();
-    private static final Map<String, Integer> FUELS = Map.of(
-            "minecraft:coal_block", 16000,
-            "minecraft:blaze_rod", 2400,
-            "minecraft:coal", 1600,
-            "minecraft:oak_log", 300,
-            "minecraft:oak_planks", 300,
-            "minecraft:stick", 100
+    private static final Map<String, Integer> FUELS = Map.ofEntries(
+            Map.entry("minecraft:coal_block", 16000),
+            Map.entry("minecraft:blaze_rod", 2400),
+            Map.entry("minecraft:coal", 1600),
+            Map.entry("minecraft:charcoal", 1600),
+            Map.entry("minecraft:oak_log", 300),
+            Map.entry("minecraft:spruce_log", 300),
+            Map.entry("minecraft:birch_log", 300),
+            Map.entry("minecraft:jungle_log", 300),
+            Map.entry("minecraft:acacia_log", 300),
+            Map.entry("minecraft:dark_oak_log", 300),
+            Map.entry("minecraft:mangrove_log", 300),
+            Map.entry("minecraft:cherry_log", 300),
+            Map.entry("minecraft:pale_oak_log", 300),
+            Map.entry("minecraft:crimson_stem", 300),
+            Map.entry("minecraft:warped_stem", 300),
+            Map.entry("minecraft:stripped_oak_log", 300),
+            Map.entry("minecraft:stripped_spruce_log", 300),
+            Map.entry("minecraft:stripped_birch_log", 300),
+            Map.entry("minecraft:stripped_jungle_log", 300),
+            Map.entry("minecraft:stripped_acacia_log", 300),
+            Map.entry("minecraft:stripped_dark_oak_log", 300),
+            Map.entry("minecraft:stripped_mangrove_log", 300),
+            Map.entry("minecraft:stripped_cherry_log", 300),
+            Map.entry("minecraft:stripped_pale_oak_log", 300),
+            Map.entry("minecraft:stripped_crimson_stem", 300),
+            Map.entry("minecraft:stripped_warped_stem", 300),
+            Map.entry("minecraft:oak_planks", 300),
+            Map.entry("minecraft:spruce_planks", 300),
+            Map.entry("minecraft:birch_planks", 300),
+            Map.entry("minecraft:jungle_planks", 300),
+            Map.entry("minecraft:acacia_planks", 300),
+            Map.entry("minecraft:dark_oak_planks", 300),
+            Map.entry("minecraft:mangrove_planks", 300),
+            Map.entry("minecraft:cherry_planks", 300),
+            Map.entry("minecraft:pale_oak_planks", 300),
+            Map.entry("minecraft:crimson_planks", 300),
+            Map.entry("minecraft:warped_planks", 300),
+            Map.entry("minecraft:bamboo", 50),
+            Map.entry("minecraft:bamboo_block", 300),
+            Map.entry("minecraft:dried_kelp_block", 4000),
+            Map.entry("minecraft:stick", 100)
     );
     private final Map<Position, FurnaceState> states = new HashMap<>();
 
@@ -201,6 +236,35 @@ public final class FurnaceService {
         addRecipe(recipes, "minecraft:cod", "minecraft:cooked_cod", RecipeGroup.FOOD, 350);
         addRecipe(recipes, "minecraft:rabbit", "minecraft:cooked_rabbit", RecipeGroup.FOOD, 350);
         addRecipe(recipes, "minecraft:mutton", "minecraft:cooked_mutton", RecipeGroup.FOOD, 350);
+        addRecipe(recipes, "minecraft:sand", "minecraft:glass", RecipeGroup.GENERAL, 100);
+        addRecipe(recipes, "minecraft:cobblestone", "minecraft:stone", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:stone", "minecraft:smooth_stone", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:clay_ball", "minecraft:brick", RecipeGroup.ALL, 300);
+        addRecipe(recipes, "minecraft:oak_log", "minecraft:charcoal", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:cactus", "minecraft:green_dye", RecipeGroup.ALL, 200);
+        addRecipe(recipes, "minecraft:red_sand", "minecraft:glass", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:wet_sponge", "minecraft:sponge", RecipeGroup.ALL, 150);
+        addRecipe(recipes, "minecraft:netherrack", "minecraft:nether_brick", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:ancient_debris", "minecraft:netherite_scrap", RecipeGroup.ALL, 2000);
+        addRecipe(recipes, "minecraft:clay", "minecraft:hardened_clay", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:sea_pickle", "minecraft:lime_dye", RecipeGroup.ALL, 100);
+        addRecipe(recipes, "minecraft:iron_ore", "minecraft:iron_ingot", RecipeGroup.METALS, 700);
+        addRecipe(recipes, "minecraft:deepslate_iron_ore", "minecraft:iron_ingot", RecipeGroup.METALS, 700);
+        addRecipe(recipes, "minecraft:gold_ore", "minecraft:gold_ingot", RecipeGroup.METALS, 1000);
+        addRecipe(recipes, "minecraft:deepslate_gold_ore", "minecraft:gold_ingot", RecipeGroup.METALS, 1000);
+        addRecipe(recipes, "minecraft:copper_ore", "minecraft:copper_ingot", RecipeGroup.METALS, 700);
+        addRecipe(recipes, "minecraft:deepslate_copper_ore", "minecraft:copper_ingot", RecipeGroup.METALS, 700);
+        addRecipe(recipes, "minecraft:porkchop", "minecraft:cooked_porkchop", RecipeGroup.FOOD, 350);
+        addRecipe(recipes, "minecraft:kelp", "minecraft:dried_kelp", RecipeGroup.FOOD, 100);
+        addRecipe(recipes, "minecraft:chorus_fruit", "minecraft:popped_chorus_fruit", RecipeGroup.FOOD, 100);
+        String[] charcoalInputs = {"oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log",
+                "dark_oak_log", "mangrove_log", "cherry_log", "pale_oak_log", "stripped_oak_log",
+                "stripped_spruce_log", "stripped_birch_log", "stripped_jungle_log", "stripped_acacia_log",
+                "stripped_dark_oak_log", "stripped_mangrove_log", "stripped_cherry_log", "stripped_pale_oak_log",
+                "crimson_stem", "warped_stem", "stripped_crimson_stem", "stripped_warped_stem"};
+        for (String input : charcoalInputs) {
+            addRecipe(recipes, "minecraft:" + input, "minecraft:charcoal", RecipeGroup.ALL, 100);
+        }
         return Map.copyOf(recipes);
     }
 

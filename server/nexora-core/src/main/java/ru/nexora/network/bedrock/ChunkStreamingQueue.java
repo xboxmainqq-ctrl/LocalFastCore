@@ -23,6 +23,12 @@ final class ChunkStreamingQueue {
         if (radius < 0 || radius > 32) {
             throw new IllegalArgumentException("radius must be between 0 and 32");
         }
+        if ((long) centerX - radius < Integer.MIN_VALUE
+                || (long) centerX + radius > Integer.MAX_VALUE
+                || (long) centerZ - radius < Integer.MIN_VALUE
+                || (long) centerZ + radius > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("chunk view exceeds supported coordinate range");
+        }
         this.centerX = centerX;
         this.centerZ = centerZ;
         this.radius = radius;

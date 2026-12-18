@@ -119,6 +119,28 @@ class BedrockBatchCodecTest {
     }
 
     @Test
+    void rejectsMalformedUtf8InResourcePackResponseName() {
+        byte[] body = new byte[] {0, 2, (byte) 0xc3, 0x28};
+        BedrockPacket packet = new BedrockPacket(
+                BedrockBatchCodec.RESOURCE_PACK_CLIENT_RESPONSE_PACKET_ID, 0, 0, body);
+        assertThrows(IllegalArgumentException.class,
+                () -> BedrockBatchCodec.parseResourcePackClientResponse(packet));
+    }
+
+    @Test
+    void rejectsResourcePackResponseStringAboveServerLimit() {
+        byte[] oversized = new byte[BedrockEncodingLimits.SERVER.maxStringBytes() + 8];
+        oversized[0] = 0;
+        oversized[1] = (byte) 0x81;
+        oversized[2] = (byte) 0x80;
+        oversized[3] = 0x02; // 32769-byte UTF-8 string
+        BedrockPacket packet = new BedrockPacket(
+                BedrockBatchCodec.RESOURCE_PACK_CLIENT_RESPONSE_PACKET_ID, 0, 0, oversized);
+        assertThrows(IllegalArgumentException.class,
+                () -> BedrockBatchCodec.parseResourcePackClientResponse(packet));
+    }
+
+    @Test
     void rejectsRakNetBatchMarkerOnNetherNet() {
         assertThrows(IllegalArgumentException.class,
                 () -> BedrockBatchCodec.decode(new byte[] {(byte) 0xfe}, false));

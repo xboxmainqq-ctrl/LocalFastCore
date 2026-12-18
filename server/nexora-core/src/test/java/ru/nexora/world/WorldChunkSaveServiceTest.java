@@ -3,11 +3,14 @@ package ru.nexora.world;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -87,6 +90,50 @@ class WorldChunkSaveServiceTest {
             assertEquals(BlockType.EMERALD_BLOCK, restored.getBlock(4, 70, 4));
             assertFalse(chunk.isDirty(), "The newest revision must be marked persisted");
         } finally {
+            service.close();
+        }
+    }
+
+
+    @Test
+    void rejectsDifferentChunkInstanceWhileSameCoordinatesAreBeingSaved() throws Exception {
+        WorldStorage storage = new WorldStorage(temporaryDirectory, "NEXORA");
+        CountDownLatch writerEntered = new CountDownLatch(1);
+        CountDownLatch releaseWriter = new CountDownLatch(1);
+        WorldChunkSaveService service = new WorldChunkSaveService(storage, 1, 4,
+                (x, z, sections) -> {
+                    writerEntered.countDown();
+                    try {
+                        if (!releaseWriter.await(5, TimeUnit.SECONDS)) {
+                            throw new IOException("Timed out waiting to release test chunk writer");
+                        }
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new IOException("Test chunk writer was interrupted", interrupted);
+                    }
+                    storage.saveChunkSnapshot(x, z, sections);
+                });
+        WorldChunk firstChunk = new WorldChunk(21, -4);
+        firstChunk.setBlock(1, 64, 1, BlockType.STONE);
+        WorldChunk differentChunk = new WorldChunk(21, -4);
+        differentChunk.setBlock(1, 64, 1, BlockType.DIAMOND_BLOCK);
+
+        try {
+            CompletableFuture<Void> firstSave = service.request(firstChunk);
+            assertTrue(writerEntered.await(5, TimeUnit.SECONDS), "The first save must enter the writer");
+
+            CompletableFuture<Void> rejectedSave = service.request(differentChunk);
+            assertThrows(CompletionException.class, rejectedSave::join);
+            assertTrue(differentChunk.isDirty(), "A rejected chunk must remain dirty");
+
+            releaseWriter.countDown();
+            firstSave.join();
+
+            WorldChunk restored = storage.loadChunk(21, -4).orElseThrow();
+            assertEquals(BlockType.STONE, restored.getBlock(1, 64, 1));
+            assertTrue(differentChunk.isDirty(), "The second chunk must not be reported as persisted");
+        } finally {
+            releaseWriter.countDown();
             service.close();
         }
     }

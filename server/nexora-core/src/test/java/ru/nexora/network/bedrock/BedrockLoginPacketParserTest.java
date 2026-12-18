@@ -79,9 +79,29 @@ class BedrockLoginPacketParserTest {
                 () -> BedrockLoginPacketParser.parse(new BedrockPacket(1, 0, 0, new byte[] {0, 0, 0, 1, 5})));
     }
 
+    @Test
+    void rejectsMalformedUtf8InLoginClientDataToken() throws Exception {
+        byte[] chainBytes = "{\"Token\":\"game-server-token\"}".getBytes(StandardCharsets.UTF_8);
+        byte[] payload = loginPayload(2225, connectionRequest(
+                chainBytes, new byte[] {(byte) 0xc3, 0x28}));
+        assertThrows(IllegalArgumentException.class,
+                () -> BedrockLoginPacketParser.parse(new BedrockPacket(1, 0, 0, payload)));
+    }
+
+    @Test
+    void rejectsMalformedUtf8InCertificateChainJson() throws Exception {
+        byte[] payload = loginPayload(2225, connectionRequest(
+                new byte[] {(byte) 0xc3, 0x28}, "client-data-token".getBytes(StandardCharsets.UTF_8)));
+        assertThrows(IllegalArgumentException.class,
+                () -> BedrockLoginPacketParser.parse(new BedrockPacket(1, 0, 0, payload)));
+    }
+
     private static byte[] connectionRequest(String chainJson, String rawToken) throws Exception {
-        byte[] chainBytes = chainJson.getBytes(StandardCharsets.UTF_8);
-        byte[] rawBytes = rawToken.getBytes(StandardCharsets.UTF_8);
+        return connectionRequest(chainJson.getBytes(StandardCharsets.UTF_8),
+                rawToken.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static byte[] connectionRequest(byte[] chainBytes, byte[] rawBytes) throws Exception {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         output.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(chainBytes.length).array());
         output.write(chainBytes);

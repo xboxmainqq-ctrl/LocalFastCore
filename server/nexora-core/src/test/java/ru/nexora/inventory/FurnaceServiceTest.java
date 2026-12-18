@@ -244,4 +244,139 @@ class FurnaceServiceTest {
         assertEquals(0, service.tick(0, 0, 0, furnace, 200).cookProgress());
         assertThrows(IllegalArgumentException.class, () -> service.tick(0, 0, 0, furnace, -1));
     }
+ 
+    @Test
+    void furnaceSmeltsCommonBuildingMaterialsAndProducesVanillaOutputs() {
+        FurnaceService service = new FurnaceService();
+        String[] inputs = {
+                "minecraft:sand", "minecraft:cobblestone", "minecraft:stone",
+                "minecraft:clay_ball", "minecraft:oak_log", "minecraft:cactus"
+        };
+        String[] outputs = {
+                "minecraft:glass", "minecraft:stone", "minecraft:smooth_stone",
+                "minecraft:brick", "minecraft:charcoal", "minecraft:green_dye"
+        };
+        int[] experienceMilli = {100, 100, 100, 300, 100, 200};
+
+        for (int i = 0; i < inputs.length; i++) {
+            ContainerInventory furnace = new ContainerInventory(3);
+            furnace.setSlot(FurnaceService.INPUT_SLOT, new ItemStack(inputs[i], 1, 64));
+            furnace.setSlot(FurnaceService.FUEL_SLOT, new ItemStack("minecraft:blaze_rod", 1, 64));
+            service.tick(i + 100, 64, 0, furnace, FurnaceService.Kind.FURNACE, 200);
+            assertEquals(new ItemStack(outputs[i], 1, 64),
+                    furnace.getSlot(FurnaceService.OUTPUT_SLOT).orElseThrow(), inputs[i]);
+            assertEquals(experienceMilli[i],
+                    service.snapshotState(i + 100, 64, 0).pendingExperienceMilli(), inputs[i]);
+        }
+    }
+
+    @Test
+    void furnaceSmeltsNetherMaterialsAndAdditionalVanillaInputs() {
+        FurnaceService service = new FurnaceService();
+        String[] inputs = {
+                "minecraft:red_sand", "minecraft:wet_sponge", "minecraft:netherrack",
+                "minecraft:ancient_debris", "minecraft:clay", "minecraft:sea_pickle"
+        };
+        String[] outputs = {
+                "minecraft:glass", "minecraft:sponge", "minecraft:nether_brick",
+                "minecraft:netherite_scrap", "minecraft:hardened_clay", "minecraft:lime_dye"
+        };
+        int[] experienceMilli = {100, 150, 100, 2000, 100, 100};
+
+        for (int i = 0; i < inputs.length; i++) {
+            ContainerInventory furnace = new ContainerInventory(3);
+            furnace.setSlot(FurnaceService.INPUT_SLOT, new ItemStack(inputs[i], 1, 64));
+            furnace.setSlot(FurnaceService.FUEL_SLOT, new ItemStack("minecraft:blaze_rod", 1, 64));
+            service.tick(i + 300, 64, 0, furnace, FurnaceService.Kind.FURNACE, 200);
+            assertEquals(new ItemStack(outputs[i], 1, 64),
+                    furnace.getSlot(FurnaceService.OUTPUT_SLOT).orElseThrow(), inputs[i]);
+            assertEquals(experienceMilli[i],
+                    service.snapshotState(i + 300, 64, 0).pendingExperienceMilli(), inputs[i]);
+        }
+    }
+
+    @Test
+    void smeltsAllVanillaOreVariantsInBlastFurnace() {
+        FurnaceService service = new FurnaceService();
+        String[] inputs = {"minecraft:iron_ore", "minecraft:deepslate_iron_ore",
+                "minecraft:gold_ore", "minecraft:deepslate_gold_ore",
+                "minecraft:copper_ore", "minecraft:deepslate_copper_ore"};
+        String[] outputs = {"minecraft:iron_ingot", "minecraft:iron_ingot",
+                "minecraft:gold_ingot", "minecraft:gold_ingot",
+                "minecraft:copper_ingot", "minecraft:copper_ingot"};
+        int[] experience = {700, 700, 1000, 1000, 700, 700};
+        for (int i = 0; i < inputs.length; i++) {
+            ContainerInventory furnace = new ContainerInventory(3);
+            furnace.setSlot(0, new ItemStack(inputs[i], 1, 64));
+            furnace.setSlot(1, new ItemStack("minecraft:coal", 1, 64));
+            service.tick(i + 500, 64, 0, furnace, FurnaceService.Kind.BLAST_FURNACE, 100);
+            assertEquals(new ItemStack(outputs[i], 1, 64), furnace.getSlot(2).orElseThrow(), inputs[i]);
+            assertEquals(experience[i], service.snapshotState(i + 500, 64, 0).pendingExperienceMilli(), inputs[i]);
+        }
+    }
+
+    @Test
+    void smokerSupportsPorkchopKelpAndChorusFruit() {
+        FurnaceService service = new FurnaceService();
+        String[] inputs = {"minecraft:porkchop", "minecraft:kelp", "minecraft:chorus_fruit"};
+        String[] outputs = {"minecraft:cooked_porkchop", "minecraft:dried_kelp", "minecraft:popped_chorus_fruit"};
+        int[] experience = {350, 100, 100};
+        for (int i = 0; i < inputs.length; i++) {
+            ContainerInventory smoker = new ContainerInventory(3);
+            smoker.setSlot(0, new ItemStack(inputs[i], 1, 64));
+            smoker.setSlot(1, new ItemStack("minecraft:coal", 1, 64));
+            service.tick(i + 600, 64, 0, smoker, FurnaceService.Kind.SMOKER, 100);
+            assertEquals(new ItemStack(outputs[i], 1, 64), smoker.getSlot(2).orElseThrow(), inputs[i]);
+            assertEquals(experience[i], service.snapshotState(i + 600, 64, 0).pendingExperienceMilli(), inputs[i]);
+        }
+    }
+
+    @Test
+    void supportsAllWoodFamiliesBambooAndDriedKelpAsFuel() {
+        FurnaceService service = new FurnaceService();
+        String[] fuels = {"minecraft:spruce_planks", "minecraft:birch_planks",
+                "minecraft:jungle_planks", "minecraft:acacia_planks", "minecraft:dark_oak_planks",
+                "minecraft:mangrove_planks", "minecraft:cherry_planks", "minecraft:pale_oak_planks",
+                "minecraft:crimson_planks", "minecraft:warped_planks", "minecraft:bamboo",
+                "minecraft:bamboo_block", "minecraft:dried_kelp_block"};
+        int[] durations = {300, 300, 300, 300, 300, 300, 300, 300, 300, 300, 50, 300, 4000};
+        for (int i = 0; i < fuels.length; i++) {
+            ContainerInventory furnace = new ContainerInventory(3);
+            furnace.setSlot(0, new ItemStack("minecraft:raw_iron", 1, 64));
+            furnace.setSlot(1, new ItemStack(fuels[i], 1, 64));
+            FurnaceService.TickResult result = service.tick(i + 800, 64, 0, furnace, 1);
+            assertEquals(durations[i] - 1, result.burnTicksRemaining(), fuels[i]);
+            assertTrue(furnace.getSlot(1).isEmpty(), fuels[i]);
+        }
+    }
+
+    @Test
+    void specializedFurnacesRejectGeneralRecipesWithoutConsumingFuel() {
+        FurnaceService service = new FurnaceService();
+        for (FurnaceService.Kind kind : new FurnaceService.Kind[] {
+                FurnaceService.Kind.BLAST_FURNACE, FurnaceService.Kind.SMOKER
+        }) {
+            ContainerInventory inventory = new ContainerInventory(3);
+            inventory.setSlot(0, new ItemStack("minecraft:sand", 1, 64));
+            inventory.setSlot(1, new ItemStack("minecraft:coal", 1, 64));
+            FurnaceService.TickResult result = service.tick(kind.ordinal() + 900, 64, 0,
+                    inventory, kind, 200);
+            assertEquals(0, result.burnTicksRemaining(), kind.name());
+            assertTrue(inventory.getSlot(0).isPresent(), kind.name());
+            assertTrue(inventory.getSlot(1).isPresent(), kind.name());
+            assertTrue(inventory.getSlot(2).isEmpty(), kind.name());
+        }
+    }
+
+    @Test
+    void charcoalIsAValidFuelWithCoalEquivalentBurnDuration() {
+        FurnaceService service = new FurnaceService();
+        ContainerInventory furnace = new ContainerInventory(3);
+        furnace.setSlot(FurnaceService.INPUT_SLOT, new ItemStack("minecraft:raw_iron", 1, 64));
+        furnace.setSlot(FurnaceService.FUEL_SLOT, new ItemStack("minecraft:charcoal", 1, 64));
+
+        FurnaceService.TickResult result = service.tick(200, 64, 0, furnace, 1);
+        assertEquals(1599, result.burnTicksRemaining());
+        assertTrue(furnace.getSlot(FurnaceService.FUEL_SLOT).isEmpty());
+    }
 }

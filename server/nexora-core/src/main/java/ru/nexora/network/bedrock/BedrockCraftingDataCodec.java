@@ -146,7 +146,8 @@ public final class BedrockCraftingDataCodec {
         out.varInt32(definition.runtimeItemId());
         out.int16(count);
         out.varUInt32(definition.auxValue());
-        out.varInt32(Math.toIntExact(definition.blockRuntimeId()));
+        // Block runtime IDs are uint32; the item-instance field uses signed varint bits.
+        out.varInt32((int) definition.blockRuntimeId());
         out.byteArray(definition.userData());
     }
 

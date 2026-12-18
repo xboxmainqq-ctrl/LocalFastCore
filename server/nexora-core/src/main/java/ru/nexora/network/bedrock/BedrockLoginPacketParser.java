@@ -9,6 +9,8 @@ import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,7 +69,7 @@ public final class BedrockLoginPacketParser {
                 || offset[0] > data.length - chainLength) {
             throw new IllegalArgumentException("Invalid Login certificate-chain JSON length");
         }
-        String chainJson = new String(data, offset[0], chainLength, StandardCharsets.UTF_8);
+        String chainJson = decodeUtf8(data, offset[0], chainLength, "Login certificate-chain JSON");
         offset[0] += chainLength;
 
         int rawTokenLength = readLittleEndianInt(data, offset);
@@ -75,8 +77,8 @@ public final class BedrockLoginPacketParser {
                 || offset[0] > data.length - rawTokenLength) {
             throw new IllegalArgumentException("Invalid Login client-data token length");
         }
-        String rawClientDataToken = new String(
-                data, offset[0], rawTokenLength, StandardCharsets.UTF_8);
+        String rawClientDataToken = decodeUtf8(
+                data, offset[0], rawTokenLength, "Login client-data token");
         offset[0] += rawTokenLength;
         if (offset[0] != data.length) {
             throw new IllegalArgumentException("Trailing bytes in Login connection request");
@@ -131,6 +133,18 @@ public final class BedrockLoginPacketParser {
             result.add(token.asText());
         }
         return List.copyOf(result);
+    }
+
+    private static String decodeUtf8(byte[] data, int offset, int length, String field) {
+        try {
+            return StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(data, offset, length))
+                    .toString();
+        } catch (CharacterCodingException exception) {
+            throw new IllegalArgumentException(field + " is not valid UTF-8", exception);
+        }
     }
 
     private static int readLittleEndianInt(byte[] data, int[] offset) {

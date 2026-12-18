@@ -280,4 +280,82 @@ class SurvivalCraftingTest {
         assertEquals(Map.of("minecraft:oak_planks", 8), recipes.find("minecraft:chest").ingredients());
         assertEquals(4, recipes.find("minecraft:torch").result().count());
     }
-}
+
+    @Test
+    void resourceCompressionAlchemyCopperAndEndgameRecipesAreRegistered() {
+        assertEquals(Map.of("minecraft:string", 4),
+                recipes.find("minecraft:white_wool_from_string").ingredients());
+        assertEquals(3, recipes.find("minecraft:carpet_from_wool").result().count());
+        assertEquals(Map.of("minecraft:honeycomb", 4),
+                recipes.find("minecraft:honeycomb_block").ingredients());
+        assertEquals(Map.of("minecraft:blaze_rod", 1),
+                recipes.find("minecraft:blaze_powder").ingredients());
+        assertEquals(Map.of("minecraft:blaze_powder", 1, "minecraft:slime_ball", 1),
+                recipes.find("minecraft:magma_cream").ingredients());
+        assertEquals(Map.of("minecraft:spider_eye", 1, "minecraft:brown_mushroom", 1,
+                        "minecraft:sugar", 1),
+                recipes.find("minecraft:fermented_spider_eye").ingredients());
+        assertEquals(Map.of("minecraft:blaze_powder", 1, "minecraft:ender_pearl", 1),
+                recipes.find("minecraft:ender_eye").ingredients());
+        assertEquals(Map.of("minecraft:glowstone_dust", 4),
+                recipes.find("minecraft:glowstone").ingredients());
+        assertEquals(Map.of("minecraft:gunpowder", 1, "minecraft:coal", 1,
+                        "minecraft:blaze_powder", 1),
+                recipes.find("minecraft:fire_charge").ingredients());
+
+        assertEquals(Map.of("minecraft:redstone", 9),
+                recipes.find("minecraft:redstone_block").ingredients());
+        assertEquals(Map.of("minecraft:iron_ingot", 9),
+                recipes.find("minecraft:iron_block").ingredients());
+        assertEquals(Map.of("minecraft:copper_ingot", 9),
+                recipes.find("minecraft:copper_block").ingredients());
+        assertEquals(Map.of("minecraft:raw_iron", 9),
+                recipes.find("minecraft:raw_iron_block").ingredients());
+        assertEquals(Map.of("minecraft:bone_meal", 9),
+                recipes.find("minecraft:bone_block").ingredients());
+        assertEquals(Map.of("minecraft:wheat", 9),
+                recipes.find("minecraft:hay_block").ingredients());
+        assertEquals(Map.of("minecraft:dried_kelp", 9),
+                recipes.find("minecraft:dried_kelp_block").ingredients());
+
+        assertEquals(3, recipes.find("minecraft:iron_door").result().count());
+        assertEquals(Map.of("minecraft:iron_ingot", 4),
+                recipes.find("minecraft:iron_trapdoor").ingredients());
+        assertEquals(2, recipes.find("minecraft:tripwire_hook").result().count());
+        assertEquals(Map.of("minecraft:copper_ingot", 3),
+                recipes.find("minecraft:lightning_rod").ingredients());
+        assertEquals(Map.of("minecraft:iron_ingot", 2),
+                recipes.find("minecraft:heavy_weighted_pressure_plate").ingredients());
+        assertEquals(Map.of("minecraft:gold_ingot", 2),
+                recipes.find("minecraft:light_weighted_pressure_plate").ingredients());
+        assertEquals(Map.of("minecraft:iron_ingot", 5, "minecraft:redstone", 2,
+                        "minecraft:crafting_table", 1, "minecraft:dropper", 1),
+                recipes.find("minecraft:crafter").ingredients());
+
+        assertEquals(Map.of("minecraft:quartz", 4),
+                recipes.find("minecraft:quartz_block").ingredients());
+        assertEquals(Map.of("minecraft:prismarine_shard", 4),
+                recipes.find("minecraft:prismarine_bricks").ingredients());
+        assertEquals(Map.of("minecraft:prismarine_shard", 4,
+                        "minecraft:prismarine_crystals", 5),
+                recipes.find("minecraft:sea_lantern").ingredients());
+        assertEquals(Map.of("minecraft:amethyst_shard", 4, "minecraft:glass", 1),
+                recipes.find("minecraft:tinted_glass").ingredients());
+        assertEquals(Map.of("minecraft:glowstone", 3, "minecraft:crying_obsidian", 6),
+                recipes.find("minecraft:respawn_anchor").ingredients());
+        assertEquals(Map.of("minecraft:nautilus_shell", 8, "minecraft:heart_of_the_sea", 1),
+                recipes.find("minecraft:conduit").ingredients());
+        assertEquals(Map.of("minecraft:chiseled_stone_bricks", 8, "minecraft:netherite_ingot", 1),
+                recipes.find("minecraft:lodestone").ingredients());
+
+        for (String wood : new String[] {"oak", "spruce", "birch", "jungle", "acacia",
+                "dark_oak", "mangrove", "cherry", "pale_oak"}) {
+            CraftingRecipe chestBoat = recipes.find("minecraft:" + wood + "_chest_boat");
+            assertNotNull(chestBoat, wood + " chest boat");
+            assertEquals(Map.of("minecraft:" + wood + "_boat", 1, "minecraft:chest", 1),
+                    chestBoat.ingredients());
+            assertEquals("minecraft:" + wood + "_chest_boat", chestBoat.result().itemId());
+        }
+    }
+
+}\n

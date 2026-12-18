@@ -75,6 +75,53 @@ class SurvivalCraftingTest {
     }
 
     @Test
+    void woodFamiliesHavePlanksToolsStorageAndVariantBuildingRecipes() {
+        String[] families = {
+                "spruce", "birch", "jungle", "acacia", "dark_oak",
+                "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"
+        };
+        for (String wood : families) {
+            String planks = "minecraft:" + wood + "_planks";
+            String plankRecipeId = "minecraft:" + wood + "_planks_from_log";
+            CraftingRecipe plankRecipe = recipes.find(plankRecipeId);
+            assertNotNull(plankRecipe, plankRecipeId);
+            assertEquals(wood.equals("bamboo") ? 2 : 4, plankRecipe.result().count());
+            assertEquals("minecraft:" + (wood.equals("crimson") || wood.equals("warped")
+                    ? wood + "_stem" : wood.equals("bamboo") ? "bamboo_block" : wood + "_log"),
+                    plankRecipe.ingredients().keySet().iterator().next());
+
+            for (String tool : new String[] {"pickaxe", "axe", "shovel", "hoe", "sword"}) {
+                CraftingRecipe alternative = recipes.find("minecraft:wooden_" + tool + "_from_" + wood);
+                assertNotNull(alternative, wood + " " + tool);
+                assertEquals("minecraft:wooden_" + tool, alternative.result().itemId());
+            }
+            assertNotNull(recipes.find("minecraft:sticks_from_" + wood + "_planks"));
+            assertNotNull(recipes.find("minecraft:crafting_table_from_" + wood + "_planks"));
+            assertNotNull(recipes.find("minecraft:chest_from_" + wood + "_planks"));
+            assertNotNull(recipes.find("minecraft:" + wood + "_door"));
+            assertNotNull(recipes.find("minecraft:" + wood + "_trapdoor"));
+        }
+
+        for (String wood : new String[] {
+                "spruce", "birch", "jungle", "acacia", "dark_oak",
+                "mangrove", "cherry", "pale_oak"
+        }) {
+            CraftingRecipe boat = recipes.find("minecraft:" + wood + "_boat");
+            assertNotNull(boat, wood + " boat");
+            assertEquals("minecraft:" + wood + "_boat", boat.result().itemId());
+        }
+        assertEquals("minecraft:bamboo_raft", recipes.find("minecraft:bamboo_raft").result().itemId());
+    }
+
+    @Test
+    void alternateWoodToolRecipeUsesWoodenToolOutputNotRecipeIdentifier() {
+        CraftingRecipe recipe = recipes.find("minecraft:wooden_pickaxe_from_spruce");
+        assertNotNull(recipe);
+        assertEquals("minecraft:wooden_pickaxe", recipe.result().itemId());
+        assertEquals(Map.of("minecraft:spruce_planks", 3, "minecraft:stick", 2), recipe.ingredients());
+    }
+
+    @Test
     void utilityRecipesHaveExpectedCounts() {
         assertEquals(Map.of("minecraft:cobblestone", 8), recipes.find("minecraft:furnace").ingredients());
         assertEquals(Map.of("minecraft:oak_planks", 8), recipes.find("minecraft:chest").ingredients());
